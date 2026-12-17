@@ -1,0 +1,80 @@
+'use strict';
+const {chromium,browserOptions}=require('../../tools/test-runtime.cjs');
+const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const dir=path.resolve(process.argv[2],'backend/field'),out=path.resolve(process.argv[3]);
+const {launch}=require(path.join(dir,'worker.cjs'));
+async function run(){
+ const s=await launch(':memory:','127.0.0.1',()=>{throw Error('禁止串口')});
+ let browser;
+ try{
+  browser=await chromium.launch(browserOptions());fs.mkdirSync(out,{recursive:true});
+  const errors=[];
+  async function page(width,height){
+   const p=await browser.newPage({viewport:{width,height}});
+   p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
+   await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+   return p;
+  }
+  const a=await page(1440,900),mobile=await page(390,844),board=await page(1920,1080);
+  const shot=(p,k)=>p.screenshot({path:path.join(out,k+'-fixture.png')});
+  await a.goto(s.local);
+  const link=await a.locator('a').first().getAttribute('href'),base=new URL(link).origin;
+  const api=async(op,x={})=>{
+   const r=await fetch(base+'/field',{method:'POST',headers:{Authorization:'Bearer '+link.split('#')[1]},body:JSON.stringify({op,...x})});
+   const data=await r.json();assert.ok(r.ok,data.error);return data;
+  };
+  for(const id of ['A','B','C'])await api('quick',{id,tenant:id==='C'?'乙':'甲',assigned:true,customer:'隔离测试',farm:'隔离测试',cityCode:'460100',tech:'测试',address:id+'塘',vendor:'C',version:'1.0',confirm:true,serial:'S'+id,name:'隔离测试电机 '+id,drive:'D'+id,gateway:'G'+id,station:'1',format:'8N1',baud:'9600',port:'COM8'});
+  await a.goto(link);
+  const nav=async k=>{await a.click('[data-page='+k+']');await a.locator('#details,#archive,#view table').first().waitFor()};
+  await nav('devices');await a.click('[data-action=library]');
+  const lib=a.frameLocator('#archive');await lib.locator('#addFault').waitFor();
+  assert.equal(await lib.locator('tbody tr').count(),93);
+  await lib.locator('#xlsx').setInputFiles(path.join(dir,'import.xlsx'));
+  await lib.locator('#notice').filter({hasText:/第 6 行|预览|修正/}).waitFor();
+  await nav('leases');
+  const dt=offset=>new Date(Date.now()+offset*86400000).toISOString().slice(0,16);
+  for(const [name,value] of Object.entries({ref:'L',by:'测试',owner:'甲',start:dt(-1),end:dt(5)}))await a.fill('[name='+name+']',value);
+  await a.click('[data-op=lease] button');await a.getByText('已保存',{exact:true}).waitFor();
+  await nav('permissions');await a.selectOption('#pick','A');
+  await a.check('[name=ids][value=B]');assert.equal(await a.locator('[name=ids]').count(),2);
+  await a.fill('[name=expires]',dt(3));await a.click('[data-op=grant] button');
+  await a.getByText(/仅显示一次/).waitFor();
+  const key=(await a.locator('#feedback').innerText()).split(' ').pop();
+  await mobile.goto(s.base+'/mobile');await mobile.click('[data-mini=profile]');await mobile.fill('input',key);await mobile.click('#login button');
+  await mobile.locator('.mini-device-card').nth(1).waitFor();assert.equal(await mobile.locator('.mini-device-card').count(),2);
+  await shot(mobile,'mini');
+  await mobile.click('[data-mini=profile]');
+  const f=mobile.locator('form[data-job=A]');
+  await f.locator('[name=person]').fill('测试分享');await f.locator('[name=expires]').fill(dt(2));await f.locator('button').click();
+  await mobile.locator('[data-revoke]').waitFor();
+  const child=(await mobile.locator('#notice').innerText()).split(' ').pop();
+  const access=()=>fetch(s.base+'/access',{method:'POST',headers:{Authorization:'Bearer '+child}});
+  assert.deepEqual((await (await access()).json()).map(r=>r.id),['A']);
+  await mobile.click('[data-revoke]');await mobile.getByText('分享已撤销').waitFor();assert.equal((await access()).status,403);
+  await nav('settings');
+  for(const [name,value] of Object.entries({duration:'120',period:'60',by:'测试',conditions:'隔离测试，非实测'}))await a.fill('[data-op=beginRun] [name='+name+']',value);
+  await a.click('[data-op=beginRun] button');await a.getByText(/本轮密钥/).waitFor();
+  const words=(await a.locator('#feedback').innerText()).split(' '),uid=(await a.locator('#feedback').innerText()).match(/轮次\s+(\S+)/)[1],token=words.at(-1);
+  const c=spawn(process.execPath,[path.join(dir,'feed.cjs'),base+'/feed',uid,'GA','DA'],{windowsHide:true,env:{...process.env,HN_FEED_KEY:token}});
+  c.stderr.pipe(process.stderr);
+  const packet={source:'module-live',gateway:'GA',drive:'DA'};
+  c.stdin.write(JSON.stringify({...packet,type:'radio',retained:false,backfill:false,seq:'r1',time:Date.now(),raw:'CSQ=23;GPS=AB,12;GPSINFO=19.21,110.40'})+'\n');
+  c.stdin.end(JSON.stringify({...packet,type:'push',raw:'01030413bd00006e93',retained:false,backfill:false,seq:'1',time:Date.now()})+'\n');
+  assert.equal(await new Promise(resolve=>c.on('exit',resolve)),0);
+  const legacy=spawn(process.execPath,[path.join(dir,'feed.cjs'),base+'/feed',uid,'GA','DA','isolated/up'],{windowsHide:true,env:{...process.env,HN_FEED_KEY:token}});
+  legacy.stdin.end('isolated/up 01030413bd00006e93\nisolated/up '+Buffer.from('CSQ=2').toString('hex')+'\n');
+  assert.equal(await new Promise(resolve=>legacy.on('exit',resolve)),0);
+  await a.getByText(/CSQ 23/).waitFor();await a.click('[data-action=refresh]');await a.getByText(/CSQ 23/).waitFor();
+  await shot(a,'admin');
+  await a.fill('[data-op=endRun] [name=by]','测试');await a.click('[data-op=endRun] button');await a.getByText('提前结束').waitFor();
+  const pack=await api('pack',{id:'A',by:'隔离记录'});
+  assert.equal(pack.runs[0].unverified,2);assert.equal(pack.runs[0].summary.min,23);assert.equal(pack.runs[0].summary.received,1);assert.equal(pack.runs[0].fix.lon,110.4);
+  for(const k of ['reports','reminders','logs','backup','users'])await nav(k);
+  await board.goto(s.local+'/board');await board.locator('.mon-map').waitFor();
+  await board.click('[data-mon-nav=region]');await board.locator('[data-mon-card]').first().waitFor();
+  await shot(board,'monitor');
+  assert.deepEqual(errors,[]);console.log('PASS library, lease, multi-grant, mobile share, revoke, stdin bridge, capture, archive, reports, alerts, logs, regional board');
+ }finally{await browser?.close();s.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

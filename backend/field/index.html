@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海南电机管理后台</title><link rel="stylesheet" href="/registry.css"><link rel="stylesheet" href="/app.css"></head>
+<body><header><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#006a60"/><path d="M5 20h8l4-10 6 20 4-10h8" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg>
+<h1>海南电机管理后台</h1><span id="cloud"><span id="badge"></span></span><button id="reload">刷新</button></header>
+<div id="notice" role="status"></div>
+<main><aside><div class="pair"><h2>电机档案</h2><button id="quick" class="solid">＋ 新建</button></div>
+<input id="filter" type="search" placeholder="搜索编号、名称或位置"><div id="devices"></div>
+<div class="actions"><button id="siteNew">手动建档</button></div>
+<label class="button">识别设备码<input type="file" data-scan="open" accept="image/*"></label></aside>
+<section><nav id="tabs"></nav><div id="body"><div id="root"></div></div></section></main>
+<dialog id="dialog"><h2>核对操作</h2><p id="question"></p><form method="dialog"><button value="no">取消</button><button class="primary" value="yes">确认</button></form></dialog>
+<script src="jsQR.js"></script><script src="quick.js"></script><script src="app.js"></script></body></html>

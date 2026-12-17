@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MotorConfig version="1.1">
+  <Manufacturer>C厂</Manufacturer>
+  <InverterModel>ISF100B</InverterModel>
+  <MotorName>海南项目 7.5 kW 电机</MotorName>
+  <Motor>
+    <RatedPower unit="kW">7.5</RatedPower>
+    <RatedVoltage unit="V">380</RatedVoltage>
+    <RatedCurrent unit="A">12</RatedCurrent>
+    <RatedFrequency unit="Hz">93.33</RatedFrequency>
+    <RatedSpeed unit="rpm">2800</RatedSpeed>
+  </Motor>
+  <Operation>
+    <PresetFrequency unit="Hz">70</PresetFrequency>
+    <MaxFrequency unit="Hz">100</MaxFrequency>
+    <UpperFrequency unit="Hz">100</UpperFrequency>
+    <AccelerationTime unit="s">10</AccelerationTime>
+    <DecelerationTime unit="s">20</DecelerationTime>
+  </Operation>
+  <!-- A9 只写明确填写且有差异的 RAM 目标。空白跳过，0 是有效目标。电流按安培填写。 -->
+  <A9>
+    <A9-00 unit="A" />  <!-- 低电流判断值，步长 0.01 A -->
+    <A9-01 unit="秒" /> <!-- 低电流连续运行延时 -->
+    <A9-02 unit="秒" /> <!-- ER70 自动复位延时 -->
+    <A9-03 unit="A" />  <!-- 高电流判断值，步长 0.01 A -->
+    <A9-04 unit="秒" /> <!-- 高电流连续运行延时 -->
+    <A9-05 unit="秒" /> <!-- 反转、正转各运行的时间 -->
+    <A9-06 unit="次" /> <!-- 正反转循环次数 -->
+    <A9-07 unit="秒" /> <!-- ER71 自动复位延时 -->
+  </A9>
+</MotorConfig>

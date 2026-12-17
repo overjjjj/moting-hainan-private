@@ -1,0 +1,52 @@
+{
+  "vendors": {
+    "A": {
+      "name": "A厂 PFC25M",
+      "baud": "9600",
+      "format": "8N2",
+      "note": "协议默认 9600 / 8N2，站号待核。仅建档。"
+    },
+    "B": {
+      "name": "B厂 北京伺服驱动器",
+      "note": "G3_modbus_V120，通信参数待核。仅建档。"
+    },
+    "C": {
+      "name": "C厂 ISF100B",
+      "baud": "9600",
+      "format": "8N1",
+      "note": "试点值 9600 / 8N1，仅供预填。请核对面板设置。"
+    }
+  },
+  "motor": {
+    "name": "海南 7.5 kW 电机",
+    "kw": 7.5,
+    "volts": 380,
+    "amps": 12,
+    "hz": 93.33,
+    "rpm": 2800
+  },
+  "operation": {
+    "presetHz": 70,
+    "maxHz": 100,
+    "upperHz": 100,
+    "accelSeconds": 10,
+    "decelSeconds": 20
+  },
+  "legacy": {
+    "A9-22": "42%",
+    "A9-28": "1",
+    "A9-29": "5 秒",
+    "A9-24": "600",
+    "F6-23": "150%"
+  },
+  "files": {
+    "1.0": {
+      "file": "ISF100B-7.5kW.xml",
+      "sha256": "8959714524f59121b0765213120836c91e99c811077aba8eadb145fac6c1ded4"
+    },
+    "1.1": {
+      "file": "ISF100B-7.5kW-A9.xml",
+      "sha256": "a09d0b7cb3eadc888945bdc295355d11a79982346b94b8f2cff975bcb9b1c04f"
+    }
+  }
+}

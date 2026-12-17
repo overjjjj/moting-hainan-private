@@ -1,0 +1,5 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>海南电机运行监控</title><link rel="stylesheet" href="/screen.css"><link rel="stylesheet" href="/board.css">
+<header><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#36e1c1" stroke-width="3"><path d="M3 22h9l5-14 9 28 5-14h10"/></svg><h1>海南电机运行监控</h1><span class="tag">设备只读</span><span id="clock"></span><button id="full">全屏</button></header>
+<main><div id="counts"></div><div class="headline"><select id="motor" aria-label="选择电机"></select><span id="where"></span><strong id="state">等待数据</strong></div>
+<section class="grid"><article class="meter"><div class="caption"><h2>母线电压 <small>V</small></h2><span id="source"></span></div><div id="bus">—</div><span id="stamp"></span></article><aside><h2>当前工况</h2><dl id="metrics"></dl></aside></section>
+<div id="progress"></div><article id="fleet"><h2>设备与安装进度</h2><table><thead><tr><th>设备</th><th>养殖场 / 塘口</th><th>数据来源</th><th>安装进度</th><th>运行状态</th></tr></thead><tbody></tbody></table></article></main><script src="/board.js"></script></html>

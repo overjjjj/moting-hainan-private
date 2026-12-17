@@ -1,0 +1,934 @@
+{
+  "book": [
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0000",
+      "title": "无故障",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0002",
+      "title": "加速过电流",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0003",
+      "title": "减速过电流",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0004",
+      "title": "恒速过电流",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0005",
+      "title": "加速过电压",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0006",
+      "title": "减速过电压",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0007",
+      "title": "恒速过电压",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0009",
+      "title": "欠压故障",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "000A",
+      "title": "驱动器过载",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "000B",
+      "title": "电机过载",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "000C",
+      "title": "输入缺相",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "000D",
+      "title": "输出缺相",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "000E",
+      "title": "驱动器过热",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "000F",
+      "title": "外部故障",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0010",
+      "title": "通讯异常",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0012",
+      "title": "电流检测故障",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0013",
+      "title": "电机参数辨识故障",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0015",
+      "title": "参数读写异常",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0017",
+      "title": "电机对地短路故障",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "001A",
+      "title": "运行时间到达",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "001B",
+      "title": "用户自定义故障 1",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "001C",
+      "title": "用户自定义故障 2",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "001D",
+      "title": "上电时间到达",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "001F",
+      "title": "PID 反馈异常",
+      "page": 3,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0028",
+      "title": "快速限流故障",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "002A",
+      "title": "速度偏差过大",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0033",
+      "title": "初始位置错误",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0034",
+      "title": "位置同步控制偏差过大",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8000",
+      "code": "0035",
+      "title": "定位控制偏差过大",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0000",
+      "title": "无故障",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0001",
+      "title": "密码错误",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0002",
+      "title": "命令码错误",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0003",
+      "title": "CRC 校验错误",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0004",
+      "title": "无效地址",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0005",
+      "title": "无效参数",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0006",
+      "title": "参数更改无效",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0007",
+      "title": "系统被锁定",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "A",
+      "address": "8001",
+      "code": "0008",
+      "title": "正在 EEPROM 操作",
+      "page": 4,
+      "model": "PFC25M",
+      "manual": "A厂变频器通讯协议(1).pdf",
+      "revision": "2e8048d000faa9a7b4abca0bb83f39371fa302da8b999e01d561101af9bf8458"
+    },
+    {
+      "vendor": "B",
+      "address": "2820",
+      "code": "bit7=0",
+      "title": "无报警",
+      "page": 18,
+      "model": "北京伺服驱动器",
+      "manual": "G3_modbus_V120(1).pdf",
+      "revision": "79893998c2241b2e6ed00ff92920bb604cdbfd41204601902936ca71d9c4e383"
+    },
+    {
+      "vendor": "B",
+      "address": "2820",
+      "code": "bit7=1",
+      "title": "报警中",
+      "page": 18,
+      "model": "北京伺服驱动器",
+      "manual": "G3_modbus_V120(1).pdf",
+      "revision": "79893998c2241b2e6ed00ff92920bb604cdbfd41204601902936ca71d9c4e383"
+    },
+    {
+      "vendor": "B",
+      "address": "2821",
+      "code": "00xx",
+      "title": "通用功能报警 C.xx",
+      "page": 19,
+      "model": "北京伺服驱动器",
+      "manual": "G3_modbus_V120(1).pdf",
+      "revision": "79893998c2241b2e6ed00ff92920bb604cdbfd41204601902936ca71d9c4e383"
+    },
+    {
+      "vendor": "B",
+      "address": "2821",
+      "code": "01xx",
+      "title": "轴控制报警 A.xx",
+      "page": 19,
+      "model": "北京伺服驱动器",
+      "manual": "G3_modbus_V120(1).pdf",
+      "revision": "79893998c2241b2e6ed00ff92920bb604cdbfd41204601902936ca71d9c4e383"
+    },
+    {
+      "vendor": "B",
+      "address": "面板",
+      "code": "A.46",
+      "title": "编码器零点检测超时",
+      "page": 27,
+      "model": "北京伺服驱动器",
+      "manual": "G3_modbus_V120(1).pdf",
+      "revision": "79893998c2241b2e6ed00ff92920bb604cdbfd41204601902936ca71d9c4e383"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0000",
+      "title": "无故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0001",
+      "title": "保留",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0002",
+      "title": "加速过电流",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0003",
+      "title": "减速过电流",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0004",
+      "title": "恒速过电流",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0005",
+      "title": "加速过电压",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0006",
+      "title": "减速过电压",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0007",
+      "title": "恒速过电压",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0008",
+      "title": "缓冲电阻过载故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0009",
+      "title": "欠压故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "000A",
+      "title": "伺服驱动器过载",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "000B",
+      "title": "电机过载",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "000C",
+      "title": "输入缺相",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "000D",
+      "title": "输出缺相",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "000E",
+      "title": "模块过热",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "000F",
+      "title": "外部故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0010",
+      "title": "通讯异常",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0011",
+      "title": "接触器异常",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0012",
+      "title": "电流检测故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0013",
+      "title": "电机调谐故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0014",
+      "title": "编码器/PG卡故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0015",
+      "title": "参数读写异常",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0016",
+      "title": "伺服驱动器硬件故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0017",
+      "title": "电机对地短路故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0018",
+      "title": "保留",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0019",
+      "title": "保留",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "001A",
+      "title": "运行时间到达",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "001B",
+      "title": "用户自定义故障1",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "001C",
+      "title": "用户自定义故障2",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "001D",
+      "title": "上电时间到达",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "001E",
+      "title": "掉载",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "001F",
+      "title": "运行时PID反馈丢失",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0028",
+      "title": "快速限流超时故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "0029",
+      "title": "运行时切换电机故障",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "002A",
+      "title": "速度偏差过大",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "002B",
+      "title": "电机超速度",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "002D",
+      "title": "电机过温",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "005A",
+      "title": "编码器线数设定错误",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "005B",
+      "title": "未接编码器",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "005C",
+      "title": "初始位置错误",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8000",
+      "code": "005E",
+      "title": "速度反馈错误",
+      "page": 9,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0000",
+      "title": "无故障",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0001",
+      "title": "密码错误",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0002",
+      "title": "命令码错误",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0003",
+      "title": "CRC校验错误",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0004",
+      "title": "无效地址",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0005",
+      "title": "无效参数",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0006",
+      "title": "参数更改无效",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0007",
+      "title": "系统被锁定",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    },
+    {
+      "vendor": "C",
+      "address": "8001",
+      "code": "0008",
+      "title": "正在EEPROM操作",
+      "page": 10,
+      "model": "ISF100B",
+      "manual": "ISF100B驱动器-modbus通讯说明.pdf",
+      "revision": "f8ce875589eb1924a16469b9525c44a291df3f7cfbc7e7039638592a982bd415"
+    }
+  ]
+}
