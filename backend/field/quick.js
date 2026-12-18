@@ -63,6 +63,8 @@ function showPreset(tab=0){
  const t=d.template,p=d.p,b=d.b||{};
  $('badge').textContent='设备档案';
  const tabs=['电机档案','设备配置','通信绑定','参数模板','设备二维码','变更记录','调试验收'];
+ const isA=t?.vendor==='A';
+ if(isA)tabs[6]='A厂参数核对';
  $('tabs').innerHTML=tabs.map((v,i)=>btn('tab'+i,v,i===tab?'active':'')).join('');
  tabs.forEach((_,i)=>$('tab'+i).onclick=()=>showPreset(i));
  const rows=a=>a.map(([k,v])=>'<div class="row"><span style="flex:0 0 140px">'+k+'</span><b>'+esc(v??'待补充')+'</b></div>').join('');
@@ -71,19 +73,19 @@ function showPreset(tab=0){
  values([['购买客户',d.assignment?.customer],['租户',d.assignment?.tenant],['养殖场',d.assignment?.farm],['平台电机编号',d.id],['安装塘口',d.site?.address],['技术员',p.tech],['电机厂家',p.maker],['铭牌型号',p.model],['出厂编号',p.serial],['功率（kW）',p.kw],['电压（V）',p.volts],['电流（A）',p.amps],['频率（Hz）',p.hz],['转速（r/min）',p.rpm]]),
  rows([['变频器',t?.driver||b.driver],['变频器编号',b.drive],['4G 模块编号',b.gateway],['安装照片',d.photos.length+' 张']]),
  b.archive?'仅建档，通信协议待核。':values([['电脑串口',b.port],['站号',b.station],['波特率',b.baud],['串口格式',b.format]]),
- t?rows([['配置来源',t.source],['电机模板',t.motor.name],['XML',t.xml?.file||'该厂家暂无核定 XML'],['参考频率（预置 / 最大 / 上限）',[t.operation.presetHz,t.operation.maxHz,t.operation.upperHz].join(' / ')+' Hz'],['加速 / 减速',t.operation.accelSeconds+' / '+t.operation.decelSeconds+' 秒'],['旧版验收项',Object.entries(t.legacy).map(([k,v])=>k+' '+v).join('　')]]):'手工档案，无关联 XML。',
+ t?rows([['配置来源',t.source],['电机模板',t.motor.name],['XML',t.xml?.file||(isA?'A-7.5kW.xml（仅核对）':'该厂家暂无核定 XML')],['参考频率（预置 / 最大 / 上限）',[t.operation.presetHz,t.operation.maxHz,t.operation.upperHz].join(' / ')+' Hz'],['加速 / 减速',t.operation.accelSeconds+' / '+t.operation.decelSeconds+' 秒'],['旧版验收项',Object.entries(t.legacy).map(([k,v])=>k+' '+v).join('　')]]):'手工档案，无关联 XML。',
  d.assignment&&!b.archive?'<div id="tag"></div>':d.svg+(b.archive?'':'<p>安装任务码请在扫码台生成</p>'),
  '<div id="history">正在读取…</div>','<div id="review"></div>'
  ];
  $('root').innerHTML='<h2>'+esc(d.id)+'　'+esc(p.name)+'</h2><p>'+esc(d.status)+'</p>'+content[tab]+
- (b.archive?'<p class="warn">该厂家仅登记档案，不生成检测任务。</p>':'')+
+ (b.archive&&!isA?'<p class="warn">该厂家仅登记档案，不生成检测任务。</p>':'')+
  '<div class="actions">'+(!b.archive?btn('edit','详细安装单','solid'):'')+btn('export','导出档案与照片')+btn('back','新建下一台')+'</div>';
  if(d.assignment&&!b.archive&&tab===0){
   $('root').querySelector('.actions').insertAdjacentHTML('afterbegin',btn('flow',d.work?.done?'调试验收':'查看标签与派工','solid'));
   $('flow').onclick=()=>showPreset(d.work?.done?6:4);
  }
  if(tab===4&&d.assignment&&!b.archive)taskLabel();
- if(tab===6)review();
+ if(tab===6)isA?reviewDriveA($('review')):review();
  if(tab===5)api('history',{id:d.id}).then(a=>{
   if($('history')&&d.id===a.id)$('history').innerHTML=rows(a.log.map(l=>['V'+l.ver+'　'+when(l.at),({new:'建档',quick:'模板建档',profile:'修改档案',bind:'绑定',site:'现场记录',read:'检测',photo:'存照片',removePhoto:'移除照片',finish:'签认',submitWork:'工人提交',refreshSite:'现场只读',review:'验收复核'})[l.op]||l.op]));
  }).catch(e=>notice(e.message));

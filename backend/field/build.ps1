@@ -27,6 +27,8 @@ New-Item -ItemType Directory -Path "$Destination/backend/registry" | Out-Null
 Copy-Item "$PSScriptRoot/../registry/book.cjs" "$Destination/backend/registry" 
 foreach($name in 'maintenance.js','read-xlsx.js','import.xlsx'){Copy-Item "$PSScriptRoot/../../desktop/registry/$name" $app.FullName}
 foreach($name in 'evidence.cjs','merge.cjs','fourth.js','transfer.cjs','geometry.cjs','energy.cjs','identity.cjs','alerts.cjs','third.js','library.html','library.js','feed.cjs','operations.js','capture.cjs','console.html','console.js','mobile.html','mobile.js','acceptance.cjs','device.js','device.html','quick.js','worker.html','worker.js','worker.css','worker.cjs','index.html','app.css','app.js','read.ps1','server.cjs','serial.cjs','store.cjs'){Copy-Item "$PSScriptRoot/$name" $app.FullName}
+& node "$PSScriptRoot/bundle-a.cjs" $app.FullName
+if($LASTEXITCODE){throw 'Unable to build A review'}
 & node "$PSScriptRoot/bundle-layout.cjs" $app.FullName
 if($LASTEXITCODE){throw 'Unable to build layout'}
 & node "$PSScriptRoot/bundle-board.cjs"  $app.FullName

@@ -39,6 +39,29 @@ async function run(){
     assert.equal(d.template.xml,undefined);
     assert.equal((await call('read',{id,ver:1,exclusive:true}))[0],400);
    }
+   if(vendor==='A'){
+    const records=path.resolve(__dirname,'../../tools/drive-a-r3/docs/drive-a-records');
+    await p.click('#tab6');
+    const report=p.locator('#review section');
+    await p.setInputFiles('#aFile',path.join(records,'read/COM7-review.csv'));
+    await report.getByText(/有效报文 70 \/ 88/).waitFor();
+    const rows=report.locator('tr:has(td)');
+    assert.equal(await rows.count(),15);
+    assert.equal(await rows.filter({hasText:'倍率待核'}).count(),3);
+    assert.equal(await rows.filter({hasText:'目标精度不符'}).count(),1);
+    assert.equal(await rows.filter({hasText:'一致'}).count(),4);
+    assert.equal(await rows.filter({hasText:'差异'}).count(),7);
+    if(process.env.HN_A_SCREEN)await p.screenshot({path:process.env.HN_A_SCREEN,fullPage:true});
+    await p.setInputFiles('#aFile',path.join(records,'F0-18/20261216-003614-158-COM7-读取.csv'));
+    await report.getByText(/稳定读数 15 \/ 15.*0033H/).waitFor();
+    assert.match(await rows.filter({hasText:'F0-17'}).innerText(),/10 s.*一致/);
+    assert.match(await rows.filter({hasText:'F0-18'}).innerText(),/40 s.*差异/);
+    await p.setInputFiles('#aFile',path.join(records,'monitor/COM7-report.csv'));
+    await report.getByText(/请使用按时间排列/).waitFor();
+    assert.equal(await rows.count(),0);
+    const after=(await call('get',{id}))[1];
+    assert.deepEqual(after,{...d,serverTime:after.serverTime});
+   }
    await p.click('#tab5');
    await p.waitForSelector('#history .row');
    await p.click('#tab0');
