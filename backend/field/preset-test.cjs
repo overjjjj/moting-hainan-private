@@ -23,7 +23,7 @@ async function run(){
     await p.getByText(/文件与两份/).waitFor();
     await p.setInputFiles('#match',path.join(dir,'profiles/ISF100B-7.5kW-A9.xml'));
     await p.getByText(/已匹配 XML 1.1/).waitFor();
-    await p.fill('[name=port]','COM7');
+    assert.equal(await p.locator('[name=port]').count(),0);
     assert.equal(await p.inputValue('[name=version]'),'1.1');
     const download=p.waitForEvent('download');await p.click('#download');
     assert.deepEqual(fs.readFileSync(await (await download).path()),fs.readFileSync(path.join(dir,'profiles/ISF100B-7.5kW-A9.xml')));
@@ -68,6 +68,24 @@ async function run(){
    if(vendor==='C')await p.screenshot({path:path.join(os.tmpdir(),'hn-test-job.png'),fullPage:true});
    await p.click('#back');await p.waitForSelector('#form');
   }
+  await p.fill('[name=customer]','同场客户');
+  await p.check('#sameTenant');
+  await p.fill('[name=customer]','同场客户甲');
+  assert.equal(await p.inputValue('[name=tenant]'),'同场客户甲');
+  for(const [k,v] of Object.entries({farm:'二场',tech:'陈工',address:'二塘',serial:'M191',drive:'D191',gateway:'G191'}))await p.fill('[name='+k+']',v);
+  await p.check('#confirm');await p.click('#form .primary');
+  await p.waitForSelector('#sameSite');
+  const first=(await call('list'))[1][0];
+  assert.equal(first.name,'M191');
+  await p.click('#sameSite');
+  for(const [k,v] of Object.entries({customer:'同场客户甲',tenant:'同场客户甲',farm:'二场',tech:'陈工',address:'二塘',id:'',serial:'',drive:'',gateway:'',name:''}))assert.equal(await p.inputValue('[name='+k+']'),v);
+  assert.ok(!await p.isChecked('#confirm'));
+  for(const [k,v] of Object.entries({serial:'M192',drive:'D192',gateway:'G192'}))await p.fill('[name='+k+']',v);
+  await p.screenshot({path:path.join(os.tmpdir(),'hn-quick19.png'),fullPage:true});
+  await p.check('#confirm');await p.click('#form .primary');await p.waitForSelector('#sameSite');
+  const second=(await call('list'))[1][0];
+  assert.notEqual(first.id,second.id);assert.equal(second.name,'M192');
+  console.log('PASS linked tenant, same farm, unique identifiers, automatic name and platform ID');
   assert.equal(reads,0);console.log('PASS ABC, C XML recognition / rejection / export, stored snapshot, AB serial block');
  }finally{await browser?.close();s.close()}
 }

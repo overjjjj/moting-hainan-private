@@ -27,18 +27,18 @@ async function run(){
   assert.deepEqual(await db('list'),[]);
   const id='TEST01';
   await db('new',{id,mode:'site',name:'Test',maker:'X',model:'X',tech:'A',serial:'S',kw:3,volts:380,amps:5});
-  await db('bind',{id,ver:1,drive:'D',gateway:'G',port:'COM9',format:'8N1',baud:'9600',station:'1'});
+  await db('bind',{id,ver:1,drive:'D',gateway:'G',format:'8N1',baud:'9600',station:'1'});
   await db('site',{id,ver:2,address:'TEST',lat:'',lon:''});
-  await pc.reload();await pc.check('input');await pc.locator('form[action*="TEST01"] button').click();
+  await pc.reload();await pc.check('[name=soleMaster]');await pc.locator('form[action*="TEST01"] button').click();
   const url=await code();
   assert.equal((await call(url,'control',{ver:3}))[0],403);
   assert.equal((await call(url,'list',{},'/field'))[0],404);
-  await pc.check('input');await pc.locator('form[action*="TEST01"] button').click();
+  await pc.check('[name=soleMaster]');await pc.locator('form[action*="TEST01"] button').click();
   const site=await code();assert.equal((await call(url,'get'))[0],403);
   const r=(await call(site,'detect',{ver:3}))[1];assert.ok(!r.checked&&r.issue);
-  assert.equal((await call(site,'detect',{ver:4}))[0],400);
+  assert.equal((await call(site,'detect',{ver:3}))[0],400);
   assert.equal((await call(site,'finish',{ver:4}))[0],400);assert.equal(calls,1);
-  console.log('PASS task rotation, one-shot site permission, reject unverified reading');
+  console.log('PASS task rotation, stale version rejection, reject unverified reading');
  }finally{await browser?.close();s.close()}
 }
 run().catch(e=>{console.error(e.message.replace(/#[a-f0-9]{40,}/g,'#...'),e.stack.split('\n').filter(x=>x.includes('worker-test.cjs')).slice(-2));process.exitCode=1});

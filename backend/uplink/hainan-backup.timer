@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Hainan pilot backup at 03:10 China time
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target

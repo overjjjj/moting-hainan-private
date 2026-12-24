@@ -1,10 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id);
 if(location.hash){sessionStorage.field=location.hash.slice(1);history.replaceState(null,'','/')}
-async function api(op,data={}){
+async function api(op,data={},onExpire){
+ const started=performance.now();
  const r=await fetch('/field',{method:'POST',headers:{Authorization:'Bearer '+sessionStorage.field},body:JSON.stringify({...data,op})});
  const body=await r.json();
  if(!r.ok)throw Error(body.error);
+ if(onExpire)watchSamples(r,started,body,onExpire);
  return body;
 }
 const date=t=>t?new Date(t).toLocaleString('zh-CN'):'未知';
@@ -14,8 +16,8 @@ const form=(op,fields,title)=>'<form class="panel-body" data-op="'+op+'">'+field
 const json=v=>'<pre>'+E(JSON.stringify(v,null,2))+'</pre>';
 const categories=[
  ['待安装',d=>d.stage<=3,'clipboard-list'],['待复核',d=>d.stage===4,'clipboard-check'],
- ['已复核',d=>d.active,'check'],['设备异常',d=>!!d.values?.fault,'bell']];
-let selected='',generation=0;
+ ['已复核',d=>d.active,'check'],['设备异常',d=>d.linkAlert||!!d.values?.fault,'bell']];
+let selected='',generation=0,meterSetup=false;
 function decide(title,note,action,withName=false){
  const dialog=$('decision'),f=dialog.querySelector('form'),by=f.elements.by;
  $('decisionTitle').textContent=title;
@@ -34,17 +36,17 @@ async function render(page,filter){
  const view=$('view');
  lucide.createIcons();
  if(page==='devices'&&filter===undefined){
-  root.innerHTML='<div class="row">'+button('devices','档案与安装')+button('library','故障知识库')+'</div><iframe title="设备档案与安装复核" id="archive" src="/archive"></iframe>';return;
+  root.innerHTML='<div class="row">'+button('devices','档案与安装')+button('library','故障知识库')+button('meterSetup','电表绑定与核表')+button('powerSetup','功率采集与估算')+'</div><iframe title="设备档案与安装复核" id="archive" src="/archive"></iframe>';return;
  }
- const all=await api('fleet');
+ const all=await api('fleet',{},()=>{if(seq===generation&&['overview','devices'].includes(page))openPage(page,filter)});
  if(seq!==generation)return;
  if(['overview'].includes(page))setTimeout(()=>{if(seq===generation)openPage(page,filter)},5000);
  let list=all;
  if(filter!==undefined&&filter!=='labels')list=list.filter(categories[filter][1]);
- const devices=(rows,tab=0)=>table(['设备编号','名称','塘口','阶段','最近有效采样'],rows.map(d=>row(['<button class="btn" data-archive="'+E(d.id)+'" data-tab="'+tab+'">'+E(d.id)+'</button>',E(d.name),E(d.pond||'未知'),E(d.status),date(d.time)])));
+ const devices=(rows,tab=0)=>table(['设备编号','名称','塘口','阶段','通信状态','母线电压','最近有效采样'],rows.map(d=>row(['<button class="btn" data-archive="'+E(d.id)+'" data-tab="'+tab+'">'+E(d.id)+'</button>',E(d.name),E(d.pond||'未知'),E(d.status),'<span data-link class="'+(d.linkAlert?'danger':'')+'">'+E(d.link||'未知')+'</span>',Number.isFinite(d.values?.bus)?d.values.bus.toFixed(1)+' V':'未知',date(d.time)])));
  if(page==='overview'){
   view.innerHTML='<div class="metric-grid">'+categories.map(([label,test,i],k)=>'<button data-filter="'+k+'">'+stat(label,all.filter(test).length,'查看清单',i)+'</button>').join('')+'</div>'+
-   '<div class="split"><div class="stack"><section class="panel"><div class="panel-head"><h2>安装待办</h2></div>'+devices(all.filter(d=>!d.active),6)+'</section><section class="panel"><div class="panel-head"><h2>当前故障</h2></div>'+devices(all.filter(categories[3][1]))+'</section></div>'+
+   '<div class="split"><div class="stack"><section class="panel"><div class="panel-head"><h2>安装待办</h2></div>'+devices(all.filter(d=>!d.active),6)+'</section><section class="panel"><div class="panel-head"><h2>设备监测</h2></div>'+devices(all.filter(d=>d.active))+'</section></div>'+
    '<section class="panel"><div class="panel-head"><h2>快捷办理</h2></div><div class="panel-body quick-grid">'+[['devices','设备建档'],['labels','打印标签'],['reviews','安装复核'],['settings','围栏设置']].map(([k,l])=>button(k,l)).join('')+'</div></section></div>';
  }else if(page==='devices')view.innerHTML=button('devices','新建档案')+devices(list,filter==='labels'?4:Number(filter)===1?6:0);
 
@@ -80,17 +82,40 @@ async function render(page,filter){
   }else if(page==='leases')section.innerHTML=leasePanel(d,h,scope);
   else if(page==='reports'){
    const samples=await api('samples',{id});
-   section.innerHTML=energyPanel(h)+'<h2>USB 采样记录</h2><p>频率和电流倍率待核</p>'+
+   if(seq!==generation)return;
+   const filter=document.createElement('input');
+   filter.type='search';filter.placeholder='客户、租户、养殖场、塘口或电机';
+   $('pick').before(filter);
+   const pick=$('pick'),options=Array.from(pick.options);
+   const placeholder=new Option('请选择设备','');placeholder.disabled=true;pick.prepend(placeholder);
+   filter.oninput=()=>{
+    options.forEach((o,i)=>{
+     const r=all[i];o.hidden=![r.customer,r.tenant,r.farm,r.pond,r.name,r.id].join(' ').includes(filter.value.trim());
+     o.disabled=o.hidden;
+    });
+    pick.disabled=options.every(o=>o.hidden);
+    if(!pick.value||pick.selectedOptions[0]?.hidden){
+     placeholder.textContent=pick.disabled?'没有匹配设备':'请选择设备';
+     pick.value='';
+     section.textContent=placeholder.textContent;
+    }
+   };
+   section.innerHTML=energyPanel(h)+'<h2>采样记录</h2><p>频率和电流倍率待核</p>'+
     table(['时间','状态码','母线 V','频率原值','电流原值','故障码'],samples.map(s=>row([date(s.time),s.values.state,Number.isFinite(s.values.bus)?s.values.bus.toFixed(1):'未知',s.values.hz,s.values.current,s.values.fault])))+
     '<h2>A16 分工况统计</h2>'+runTable(h.runs);
+   energyView($('energyView'),id,x=>api('energy',x),(params,r)=>downloadData(id+'-用电统计.json',JSON.stringify({
+    ...params,customer:d.assignment?.customer,tenant:d.assignment?.tenant,farm:d.assignment?.farm,pond:d.site?.address,
+    timezone:'Asia/Shanghai',unit:'kWh',...r},null,2)));
+   setupFields();
+   if(meterSetup){const panel=$(meterSetup);meterSetup=false;panel.open=true;panel.scrollIntoView()}
   }else if(page==='permissions'){
    section.innerHTML='<p>当前租户 '+E(d.assignment?.tenant||'未分配')+'　分享期限不得超过授权期限</p>'+
-    form('grant',scope+'<label class="field">租户账号（选填）<input name="login" autocomplete="off"></label><label class="field">登录密码（至少12位）<input name="password" type="password" autocomplete="new-password"></label><label><input type="checkbox" name="geo"> 仅租户可查看位置与围栏</label><label class="field">授权对象<select name="parent"><option value="">租户本人</option>'+h.grants.filter(g=>!g.parent&&!g.revoked&&g.expires>Date.now()).map(g=>'<option value="'+g.id+'">分享自 '+E(g.person)+'　'+date(g.expires)+'</option>').join('')+'</select></label><label class="field">分享对象<input name="person" placeholder="分享时必填"></label>'+input('expires','授权截止','datetime-local'),'创建授权')+
+    form('grant',scope+'<label class="field">租户账号（选填）<input name="login" autocomplete="off"></label><label class="field">登录密码（至少12位）<input name="password" type="password" autocomplete="new-password"></label><label><input type="checkbox" name="geo"> 仅租户可查看位置与围栏</label><label><input type="checkbox" name="preflight"> 启停条件检查</label><label><input type="checkbox" name="requestControl"> 允许申请启停与给定（需现场确认）</label><label class="field">授权对象<select name="parent"><option value="">租户本人</option>'+h.grants.filter(g=>!g.parent&&!g.revoked&&g.expires>Date.now()).map(g=>'<option value="'+g.id+'">分享自 '+E(g.person)+'　'+date(g.expires)+'</option>').join('')+'</select></label><label class="field">分享对象<input name="person" placeholder="分享时必填"></label>'+input('expires','授权截止','datetime-local'),'创建授权')+
     table(['对象','截止','状态'],h.grants.map(g=>row([E(g.person),date(g.expires),g.revoked?'已撤销':g.expires<=Date.now()?'已到期':button(g.id,'撤销')])));
    const grant=section.querySelector('[data-op=grant]'),g=grant.elements;
    (g.parent.onchange=()=>{
     const shared=!!g.parent.value;
-    for(const el of [g.login,g.password,g.geo,grant.querySelector('fieldset')]){
+    for(const el of [g.login,g.password,g.geo,g.preflight,g.requestControl,grant.querySelector('fieldset')]){
      el.disabled=shared;(el.closest('label')||el).hidden=shared;
     }
     g.person.required=shared;g.person.parentElement.hidden=!shared;
@@ -148,18 +173,25 @@ async function render(page,filter){
     const f=e.target,x=Object.fromEntries(new FormData(f));
     let op=f.dataset.op;
     if(f.elements.techPassword)f.elements.techPassword.value='';
+    if(op==='powerProfile'){
+     for(const k of ['confirm','active','balanced','pwm'])x[k]=x[k]==='on';
+     if(x.method!=='功率积分'){x.unit='V/A';x.scale=1}
+     for(const k of ['maxGap','scale','pf','correction'])if(k in x){if(x[k]==='')delete x[k];else x[k]=Number(x[k])}
+     for(const k of ['start','end'])if(k in x)x[k]=Date.parse(x[k]+'+08:00');
+     meterSetup='powerSetup';
+    }
     if(op==='meter'){
-     x.time=Date.parse(x.time+'+08:00');x.raw=Number(x.raw);x.scale=Number(x.scale);x.confirm=x.confirm==='on';x.reset=x.reset==='on';
+     x.forward=x.forward==='on';x.time=Date.parse(x.time+'+08:00');x.raw=Number(x.raw);x.scale=Number(x.scale);x.confirm=x.confirm==='on';x.reset=x.reset==='on';
     }
     if(op==='grant'){
      if(x.parent&&(x.login||x.password))throw Error('仅租户本人可以设置账号');
-     x.geo=x.geo==='on';x.tenant=d.assignment?.tenant;x.expires=Date.parse(x.expires);
+     x.requestControl=x.requestControl==='on';x.preflight=x.requestControl||x.preflight==='on';x.geo=x.geo==='on';x.tenant=d.assignment?.tenant;x.expires=Date.parse(x.expires);
      if(!x.parent)x.ids=[id,...new FormData(f).getAll('ids')];else delete x.ids;
     }
     if(op==='customer'){x.tenant=d.assignment?.tenant;x.ver=d.ver}
     if(op==='threshold')x.seconds=Number(x.seconds);
     if(op==='lease'){x.ids=[id,...new FormData(f).getAll('ids')];x.tenant=d.assignment?.tenant;x.start=Date.parse(x.start);x.end=Date.parse(x.end)}
-    if(op==='beginRun'){x.gateway=d.b?.gateway;x.ver=d.ver;x.duration=Number(x.duration);x.period=Number(x.period)}
+    if(op==='beginRun'){x.heartbeatOnly=x.heartbeatOnly==='on';x.gateway=d.b?.gateway;x.ver=d.ver;x.duration=Number(x.duration);x.period=Number(x.period)}
     if(op==='propose'&&x.vertices.trim()){
      if(x.radius)throw Error('圆形和多边形请只选一种');
      x.vertices=x.vertices.trim().split(/\r?\n/).map(line=>{
@@ -198,6 +230,11 @@ document.onclick=async e=>{
  }
  if(!action)return;
  try{
+  if(action==='meterSetup'||action==='powerSetup'){
+   const frame=$('archive').contentWindow;
+   selected=frame.document.querySelector('#root h2')?.textContent.split('　')[0]||selected;
+   meterSetup=action==='meterSetup'?'meterForm':'powerSetup';return openPage('reports');
+  }
   if(action==='library'){$('archive').src='/library';return}
   if(action==='export'||action==='brief'){
    const brief=action==='brief',id=selected;

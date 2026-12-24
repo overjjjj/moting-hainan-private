@@ -1,0 +1,11 @@
+{
+  "description": "海南电机单机只读联调",
+  "projectname": "hainan-motor",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "urlCheck": true
+  }
+}

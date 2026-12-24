@@ -16,9 +16,23 @@ async function launch(file,ip,read){
  const admin=await start('127.0.0.1',file,read,store);
  let base,local,task;
  store.label=d=>{if(!base)throw Error('请先选网卡');return base+'/device#'+d.code};
+ const invites=new Map(),phones=new Map();
+ const valid=(t,d)=>t&&t.end>Date.now()&&t.ver===d.ver&&t.id===d.id;
+ store.invite=d=>{
+  if(!base||d.template?.vendor!=='C'||!d.assignment||!d.b||d.b.archive||!d.site?.address||d.work?.done||d.review||d.closed||d.signed||d.running)return;
+  for(const [k,t] of phones)if(t.end<=Date.now())phones.delete(k);
+  if([...phones.values()].some(t=>valid(t,d))||valid(task,d))return;
+  let i=invites.get(d.id);
+  if(!valid(i,d)){
+   i={id:d.id,ver:d.ver,code:'I-'+token(),end:Date.now()+900000};
+   invites.set(d.id,i);
+  }
+  return base+'/device#'+i.code;
+ };
+ store.pair=d=>d.work?.done&&!d.review?[...phones.values()].find(t=>valid(t,d)&&t.number&&t.installer===d.work.installer):undefined;
  const files={'/jsQR.js':'jsQR.js','/mobile':'mobile.html','/mobile.js':'mobile.js','/mobile.css':'mobile.css','/layout.js':'layout.js','/lucide.min.js':'lucide.min.js','/device':'device.html','/device.js':'device.js','/':'worker.html','/worker.js':'worker.js','/worker.css':'worker.css'};
  const phone=http.createServer(async(req,res)=>{
-  const send=(code,o)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
+  const send=(code,o)=>{res.setHeader('X-Sample-Clock',Date.now());res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Security-Policy',"default-src 'self'; img-src data: blob:; frame-ancestors 'none'; base-uri 'none'");
   res.setHeader('Referrer-Policy','no-referrer');
@@ -35,16 +49,29 @@ async function launch(file,ip,read){
     try{return send(200,store.extra.mobile((req.headers.authorization||'').replace(/^Bearer /,''),JSON.parse(body||'{}')))}
     catch{return send(403,{error:'授权无效或已过期'})}
    }
-   const t=task;
+   const t=phones.get(req.headers.authorization?.slice(7))||task;
    if(req.url==='/current'){
-    const {code,pin,installer}=JSON.parse(body);
+    const {code,pin,installer,exclusive}=JSON.parse(body);
     if(typeof code!=='string'||code.length>50)return send(400,{error:'标签无效'});
+    if(code.startsWith('I-')){
+     const i=[...invites.values()].find(v=>v.code===code);
+     const d=i&&store.get(i.id);
+     if(!i||!valid(i,d)||d.review||d.work?.done||d.closed||d.signed||d.running)return send(403,{error:'安装码已使用或过期，请在后台刷新'});
+     if(installer===undefined)return send(200,store.phoneState(d.code));
+     if(typeof installer!=='string'||!installer.trim()||installer.length>100||exclusive!==true)return send(400,{error:'请填写安装人并确认轮询主站'});
+     invites.delete(i.id);
+     if(task?.id===i.id)task=null;
+     const key=token();
+     phones.set(key,{id:i.id,ver:i.ver,key,installer:installer.trim(),used:true,confirmedAt:Date.now(),end:Date.now()+28800000});
+     return send(200,{key});
+    }
     const view=store.phoneState(code);
     if(pin!==undefined){
+     if(t!==task)return send(403,{error:'请使用安装口令'});
      if(!t||t.used||t.id!==view.id||t.end<=Date.now()||t.tries>=5||store.get(t.id).ver!==t.ver||view.active||store.get(t.id).work?.done)return send(403,{error:'任务已失效，请联系技术员'});
      if(pin!==t.pin){t.tries++;return send(403,{error:'安装口令不正确'})}
      if(typeof installer!=='string'||!installer.trim()||installer.length>100)return send(400,{error:'请填写安装人'});
-     t.installer=installer.trim();t.used=true;
+     invites.delete(t.id);t.installer=installer.trim();t.used=true;
      return send(200,{key:t.key});
     }
     return send(200,view);
@@ -52,6 +79,10 @@ async function launch(file,ip,read){
    if(!t||Date.now()>=t.end||req.headers.authorization!=='Bearer '+t.key)return send(403,{error:'任务已失效，请联系技术员重新派工'});
    const {op,ver,slot,jpeg,location}=JSON.parse(body);
    let d=store.get(t.id);
+   if(op==='get'&&t.number&&d.review&&d.work?.done===t.submitted){
+    phones.delete(t.key);
+    return send(200,{id:d.id,reviewed:true,access:t.access});
+   }
    if(d.ver!==t.ver||op!=='get'&&ver!==t.ver)throw Error('任务已更新，请重新扫码');
    if(op!=='get'){
     if(t.busy||d.work?.done||d.closed||d.signed)throw Error('任务已提交或正在保存，请刷新');
@@ -59,27 +90,30 @@ async function launch(file,ip,read){
     t.busy=true;
     try{
      if(op==='detect'){
-      if(d.mode==='site'&&!(Date.now()<t.allow))throw Error('请技术员在电脑确认独占通信后再检测');
-      t.allow=0;
-      d=await store.act('read',{...arg,worker:true,exclusive:true,installer:t.installer,location});
+      d=await store.act('read',{...arg,worker:true,exclusive:true,confirmedAt:t.confirmedAt,installer:t.installer,location});
      }else if(op==='photo'&&['motor','cabinet'].includes(slot)&&typeof jpeg==='string'){
       d=await store.act('photo',{...arg,slot,jpeg});
      }else if(op==='finish')d=await store.act('submitWork',arg);
      else return send(403,{error:'无法执行此操作'});
      t.ver=d.ver;
+     if(op==='finish'&&phones.has(t.key)){
+      t.number=String(randomInt(100000,1000000));t.submitted=d.work.done;
+     }
     }finally{t.busy=false}
    }
    const w=d.work||{};
-   const view={id:d.id,name:d.p.name,place:d.site.address,ver:d.ver,
+   const view={number:t.number,id:d.id,name:d.p.name,place:d.site.address,ver:d.ver,
     located:!!w.installation,checked:!!w.readAt,done:!!w.done,motor:!!w.motor,cabinet:!!w.cabinet,
-    issue:d.failure?'未连上设备，请联系技术员':d.reading&&!w.readAt?'设备状态需要技术员核对，暂不能完成安装':''};
+    issue:d.failure?'未收到完整的变频器读数，请检查网关上报':d.reading&&!w.readAt?'设备状态需要技术员核对，暂不能完成安装':''};
    if(op==='get'&&!w.done)for(const k of ['motor','cabinet'])if(w[k])view[k+'Image']=store.photo(d.id,w[k]);
    send(200,view);
   }catch(e){send(400,{error:e.message})}
  });
- const choose=(d,exclusive=false)=>{
+ const choose=d=>{
   if(d.review||d.work?.done||!d.b||d.b.archive||!d.site?.address||d.signed||d.closed||d.running)throw Error('请先完成建档、绑定及塘口登记，核对任务状态');
-  task={id:d.id,ver:d.ver,pin:String(randomInt(100000,1000000)),tries:0,key:token(),end:Date.now()+28800000,allow:exclusive?Date.now()+180000:0};
+  invites.delete(d.id);
+  for(const [k,t] of phones)if(t.id===d.id)phones.delete(k);
+  task={id:d.id,ver:d.ver,pin:String(randomInt(100000,1000000)),tries:0,key:token(),confirmedAt:Date.now(),end:Date.now()+28800000};
  };
  const list=[...addresses(),{name:'仅本电脑',ip:'127.0.0.1'}];
  async function bind(addr){
@@ -92,7 +126,7 @@ async function launch(file,ip,read){
   if('http://'+req.headers.host!==local||req.method==='POST'&&req.headers.origin!==local){res.writeHead(403);return res.end()}
   res.setHeader('Cache-Control','no-store');
   if(req.url==='/board-data'&&req.method==='GET'){
-   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(store.board()));
+   res.setHeader('Content-Type','application/json');res.setHeader('X-Sample-Clock',Date.now());return res.end(JSON.stringify(store.board()));
   }
   const assets={'/board':'board.html','/board.css':'board.css','/board.js':'board.js','/screen.css':'screen.css'};
   if(Object.hasOwn(assets,req.url)){
@@ -111,9 +145,10 @@ async function launch(file,ip,read){
    else if(base&&op==='pick'){
     const d=store.get(id);
     if(String(d.ver)!==v)throw Error('请刷新核对最新任务');
-    let body='';for await(const chunk of req)body+=chunk;
-    if(d.mode==='site'&&body!=='exclusive=yes')throw Error('请先确认独占通信');
-    choose(d,d.mode==='site');
+    let body='';
+    for await(const chunk of req){body+=chunk;if(body.length>128)throw Error('派工参数无效')}
+    if(body!=='soleMaster=yes')throw Error('请先确认网关为唯一轮询主站');
+    choose(d);
    }else if(op==='cancel')task=null;
    res.writeHead(303,{Location:'/'});return res.end();
   }catch(e){msg=esc(e.message)}
@@ -133,7 +168,7 @@ async function launch(file,ip,read){
     if(d.closed||d.signed||d.b?.archive||d.work?.done||d.review)continue;
     const ok=d.b&&d.site?.address&&!d.running;
     html+='<section>'+esc(d.id+'　'+d.p.name+'　'+d.status)+'<br>'+
-     (ok?esc(d.site.address+' / '+d.b.drive+' / '+d.b.gateway)+'<br>'+form('pick/'+d.id+'/'+d.ver,d.assignment?'分配安装口令':'生成工人码',d.mode==='site'?'<label><input type="checkbox" name="exclusive" value="yes" required>已核实本机独占串口、其他主站停轮询，允许 3 分钟内读取一次</label>':''):'待补充绑定或现场地址')+'</section>';
+     (ok?esc(d.site.address+' / '+d.b.drive+' / '+d.b.gateway)+'<br>'+form('pick/'+d.id+'/'+d.ver,d.assignment?'分配安装口令':'生成工人码','<label><input type="checkbox" name="soleMaster" value="yes" required>已确认本设备只有一个轮询主站</label>'):'待补充绑定或现场地址')+'</section>';
    }
   }
   res.end(html);

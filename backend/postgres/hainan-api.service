@@ -1,0 +1,23 @@
+[Unit]
+Description=Hainan C-301 historical replay API
+After=postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=hainan_api
+Group=hainan_api
+WorkingDirectory=/opt/hainan-api
+ExecStart=/usr/local/bin/node api.cjs
+RuntimeDirectory=hainan-api
+RuntimeDirectoryMode=0700
+Environment=NODE_PATH=/usr/share/nodejs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -26,9 +26,12 @@ function identity(db){
   const now=Date.now(),row=verify(name,password);
   if(row.scope.startsWith('tech:'))throw Error('登录失败');
   for(const [k,s] of sessions)if(s.login===name||s.until<=now)sessions.delete(k);
+  return {key:session(row.scope,now+3600000,name)};
+ }
+ function session(scope,until,login){
   const key=randomBytes(32).toString('hex');
-  sessions.set(digest(key),{login:name,scope:row.scope,until:now+3600000});
-  return {key};
+  sessions.set(digest(key),{login,scope,until});
+  return key;
  }
  function scope(key){
   const h=digest(key),session=sessions.get(h);
@@ -58,6 +61,6 @@ function identity(db){
   if(!row.scope.startsWith('tech:')||assigned&&assigned!==t.name)throw Error('请由本单指定技术员签认');
   return {login:t.login,by:t.name};
  }
- return {add,login,scope,manage,sign,logout:key=>sessions.delete(digest(key))};
+ return {add,login,session,scope,manage,sign,logout:key=>sessions.delete(digest(key))};
 }
 module.exports={identity};

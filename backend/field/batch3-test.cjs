@@ -7,7 +7,7 @@ const {reading,hourly}=require(path.join(dir,'energy.cjs'));
 const {polygon,polygonDistance}=require(path.join(dir,'geometry.cjs'));
 const job={id:'A',tenant:'甲',assigned:true,customer:'客户',farm:'场',tech:'技术员',address:'塘',vendor:'C',version:'1.0',confirm:true,serial:'S',name:'隔离测试电机',drive:'D',gateway:'G',station:'1',format:'8N1',baud:'9600',port:'COM8'};
 const password='temporary-12345',id='A',by='记录人',H=3600000;
-const meter={id,by,meter:'电表1',raw:100,scale:0.01,unit:'kWh',time:H,confirm:true,ref:'原件'};
+const meter={id,by,side:'进线',range:'隔离单机',forward:true,meter:'电表1',raw:100,scale:0.01,unit:'kWh',time:H,confirm:true,ref:'原件'};
 const point={lat:19,lon:110,limit:10,accuracy:3,crs:'WGS84'};
 const vertices=[[18.998,109.998],[18.998,110.002],[19,110.002],[19,110.001],[19.002,110.001],[19.002,109.998]].map(([lat,lon])=>({lat,lon}));
 function store(file=':memory:'){return create(file,require(path.join(dir,'book.json')),()=>{throw Error('禁止串口')})}

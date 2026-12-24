@@ -1,15 +1,35 @@
 'use strict';
+function powerSetup(h){
+ const select=(key,label,list)=>'<label class="field">'+label+'<select name="'+key+'">'+list.map(k=>'<option>'+k+'</option>').join('')+'</select></label>';
+ const tick=(k,l)=>'<label><input type="checkbox" required name="'+k+'"> '+l+'</label>';
+ const block=(key,body)=>'<fieldset data-part="'+key+'">'+body+'</fieldset>';
+ return '<details id="powerSetup"><summary>功率采集与估算配置</summary>'+
+ form('powerProfile',select('method','计量方法',['功率积分','估算','参考估算'])+select('side','计量侧',['进线','输出'])+
+ input('range','单机计量范围')+input('vendor','厂家')+input('model','型号')+input('version','模板版本')+input('maxGap','最大间隔（秒）','number')+
+ block('active',select('unit','功率单位',['W','kW'])+input('scale','原码倍率','number')+tick('active','已核实际有功功率'))+
+ block('rms',tick('balanced','已核平衡三相及同侧线电压 V、线电流 A 有效值'))+
+ block('pwm',tick('pwm','已核 PWM 输出测量适用性'))+
+ block('ref',input('pf','校准总功率因数','number')+input('load','适用工况编号')+input('start','生效时间（北京）','datetime-local')+input('end','失效时间（北京）','datetime-local')+input('calibration','对表证据')+
+ '<label class="field">修正系数（选填）<input type="number" step="any" name="correction"></label><label class="field">修正依据<input name="correctionRef"></label>')+
+ input('ref','测量证据编号')+input('by','复核人')+tick('confirm','已核对设备绑定、采样间隔与计量方法'),'启用模板')+
+ table(['生效时间','方法','计量侧及范围','版本','模板编号','绑定编号'],h.history.filter(p=>p.kind==='powerProfile').reverse().map(p=>row([bjStamp(p.at),p.method,E(p.side+' '+p.range),E(p.version),E(p.uid),E(p.binding)])))+'</details>';
+}
+function setupFields(){
+ const f=document.querySelector('#powerSetup form');
+ f.onchange=()=>{
+  const method=f.elements.method.value;
+  const enabled={active:method==='功率积分',rms:method!=='功率积分',pwm:f.elements.side.value==='输出',ref:method==='参考估算'};
+  for(const part of f.querySelectorAll('fieldset'))part.disabled=part.hidden=!enabled[part.dataset.part];
+ };
+ f.onchange();
+}
 function energyPanel(h){
- const k=h.hours.filter(r=>r.kwh!==null);
- const hour=t=>new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
- const span=h.hours.length?(h.hours.at(-1).end-h.hours[0].begin)/3600000:0;
- return '<div class="panel-head"><h2>小时用电量（北京时间）</h2><b>'+(span?'有效 '+k.length+' / '+span+' 小时':'暂无完整时段')+'</b></div>'+
- table(['开始','截止','表号','用电 kWh','质量','证据'],h.hours.map(r=>row([hour(r.begin),hour(r.end),E(r.meter),r.kwh??'未知',r.reason||'整点差值',E(r.refs.join(' → '))])))+
- '<details><summary>登记已核累计电量</summary>'+
- form('meter',input('meter','表号')+input('time','整点时间（北京）','datetime-local')+input('raw','累计原码（整数）','number')+
+ const hour=bjStamp;
+ return '<div class="panel-body" id="energyView"></div>'+powerSetup(h)+'<details id="meterForm"><summary>电表绑定与核表</summary>'+
+ form('meter',input('meter','表号')+'<label class="field">计量侧<select name="side" required><option value="">请选择</option><option>进线</option><option>输出</option><option>共表</option></select></label>'+input('range','计量范围及其他负载')+'<label><input required type="checkbox" name="forward">已核对正向累计有功电能</label>'+input('time','整点时间（北京）','datetime-local')+input('raw','累计原码（整数）','number')+
  '<label class="field">单位<select name="unit"><option>Wh</option><option>kWh</option></select></label>'+input('scale','倍率','number')+input('ref','证据编号')+input('by','记录人')+
  '<label><input type="checkbox" name="reset"> 本段有复位</label><label><input type="checkbox" name="confirm" required> 已核对表号、时间、单位和倍率</label>','保存整点读数')+
- table(['时刻','表号','原码','倍率','单位','来源','证据'],h.history.filter(e=>e.kind==='meter').map(e=>row([hour(e.time),E(e.meter),e.raw,e.scale,e.unit,E(e.source),E(e.ref)])))+'</details>';
+ table(['时刻','表号','计量侧及范围','原码','倍率','单位','来源','证据'],h.history.filter(e=>e.kind==='meter').map(e=>row([hour(e.time),E(e.meter),E(e.side?e.side+' '+e.range:'待核表'),e.raw,e.scale,e.unit,E(e.source),E(e.ref)])))+'</details>';
 }
 function notifyPanel(h){
  return eventTable(h)+'<h2>告警通知</h2>'+table(['发生时间','事件','内容'],h.notices.map(n=>row([date(n.at),E(n.event),E(n.text)])));
@@ -91,4 +111,38 @@ function positionTable(d,h,pending){
  return table(['位置','坐标系','纬度 / 经度','精度','记录时刻'],points.map(([name,p])=>
   row([name+(p?.method?'　'+E(p.method):''),E(p?.crs||'—'),p?p.lat+' / '+p.lon:'未知',p?.accuracy?p.accuracy+' m':'未知',date(p?.time||p?.at)])))+
   '<p>模块 '+E(d.b?.gateway)+'　变频器 '+E(d.b?.drive)+'　档案版本 '+d.ver+'　GPSINFO 仅显示接收时刻</p>';
+}
+async function exportEnergy(params,r,current){
+ const book=new ExcelJS.Workbook();
+ const units=['实测','功率积分','估算','参考估算'];
+ function sheet(name,title,columns,header){
+  const s=book.addWorksheet(name,{views:[{state:'frozen',ySplit:header,showGridLines:false}]});
+  [2,...columns].forEach((width,i)=>s.getColumn(i+1).width=width);
+  const line=(values,heading=false)=>{
+   const row=s.addRow([null,...values]);row.height=22;
+   row.eachCell((c,j)=>{
+    c.font={name:'Helvetica Neue',size:row.number===2?14:10,bold:heading||row.number===2,color:{argb:heading?'FFFFFFFF':'FF142B41'}};
+    c.alignment={vertical:'middle',horizontal:typeof c.value==='number'?'right':'left'};
+    if(heading||row.number%2===0)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:heading?'FF184664':'FFEDF4F8'}};
+    if(typeof c.value==='number')c.numFmt=name==='汇总'&&[5,6].includes(j)?'0':'#,##0.000';
+   });
+  };
+  s.addRow([]);line([title]);s.mergeCells('B2:E2');line([name]);return line;
+ }
+ const sum=sheet('汇总','单台设备用电统计',[27,24,23,14,23,16,16,17,18,24,15,15,15,18,16],7);
+ sum(['设备编号',String(params.id),'计量侧',r.side,'方法',r.method]);
+ sum(['时区','Asia/Shanghai','截止整点',null,bjStamp(r.cutoff)]);
+ sum(['筛选起止（含首不含尾）',bjStamp(r.selected.begin),bjStamp(r.selected.end),'单位','度']);
+ sum(['周期','开始','结束','有效小时','应计小时','已计度数','完整合计','平均每小时','有效小时平均','来源',...units.map(k=>k+'度数'),'覆盖状态'],true);
+ for(const [label,key] of [['选定周期','selected'],['今日','today'],['昨日','yesterday'],['近 24 小时','last24'],['本周','week'],['上周','lastWeek'],['本月','month'],['本年','year'],['累计','cumulative']]){
+  const v=r[key];sum([label,bjStamp(v.begin),bjStamp(v.end),v.valid,v.expected,v.kwh,v.total,v.average,v.effective,v.label,...units.map(k=>v.sources[k].kwh),v.status]);
+ }
+ const detail=sheet('明细','每小时用电量（北京时间）',[23,23,17,18,26,24,32,18,42],4);
+ detail(['开始','结束','用电量（度）','方法','质量说明','表号','计量范围','修订','模板编号'],true);
+ for(const a of r.hours||r.rows){
+  const basis=a.basis.find(c=>c.method===a.method);
+  detail([bjStamp(a.begin),bjStamp(a.end),a.kwh,a.method||null,a.reason||'完整',a.meter??null,a.range??null,a.revision?'已修订':null,basis?.profile??null]);
+ }
+ const bytes=await book.xlsx.writeBuffer();
+ if(current())downloadData(params.id+'-用电统计.xlsx',bytes);
 }

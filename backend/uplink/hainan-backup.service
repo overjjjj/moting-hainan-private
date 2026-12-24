@@ -1,0 +1,13 @@
+[Unit]
+Description=Hainan pilot database backups
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+ExecStart=/bin/sh /opt/hainan-uplink/uplink/backup.sh
+ProtectSystem=strict
+ReadWritePaths=/var/backups/hainan-pilot
+NoNewPrivileges=true
+PrivateTmp=true

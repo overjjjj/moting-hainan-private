@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MotorConfig version="1.0">
+  <Manufacturer>C厂</Manufacturer>
+  <InverterModel>ISF100B</InverterModel>
+  <MotorName>海南项目 7.5 kW 电机</MotorName>
+  <Motor>
+    <RatedPower unit="kW">7.5</RatedPower>
+    <RatedVoltage unit="V">380</RatedVoltage>
+    <RatedCurrent unit="A">12</RatedCurrent>
+    <RatedFrequency unit="Hz">93.33</RatedFrequency>
+    <RatedSpeed unit="rpm">2800</RatedSpeed>
+  </Motor>
+  <Operation>
+    <PresetFrequency unit="Hz">70</PresetFrequency>
+    <MaxFrequency unit="Hz">100</MaxFrequency>
+    <UpperFrequency unit="Hz">100</UpperFrequency>
+    <AccelerationTime unit="s">10</AccelerationTime>
+    <DecelerationTime unit="s">20</DecelerationTime>
+  </Operation>
+</MotorConfig>

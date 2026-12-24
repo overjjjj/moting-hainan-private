@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海南电机监控 | 通信测试</title><link rel="stylesheet" href="/ui.css">
+<body data-key="">
+<main><header><strong>海南电机监控</strong><span id="pc">连接电脑中</span></header>
+<section><div><h1>301 网关</h1><b id="online">未知</b></div>
+<p>GW-301　<span id="hb">等待上报</span></p>
+<button id="test" disabled>测试通信</button>
+<output id="feedback" role="status"></output>
+<dl><div><dt>电脑接收</dt><dd id="received">待测试</dd></div>
+<div><dt>MQTT 服务器确认</dt><dd id="ack">待测试</dd></div>
+<div><dt>订阅收到同一消息</dt><dd id="echo">待测试</dd></div>
+<div><dt>301 下行回执</dt><dd>未配置</dd></div></dl></section>
+<section><div><h2>启停演练</h2><span>仅到电脑</span></div>
+<div class="actions"><button id="start-preview" disabled>启动演练</button><button id="stop-preview" disabled>停止演练</button></div>
+<output id="preview" role="status"></output></section>
+<section><h2>最近操作</h2><ul id="log"><li>暂无记录</li></ul></section>
+</main><!--pair--><script src="/ui.js"></script></body></html>

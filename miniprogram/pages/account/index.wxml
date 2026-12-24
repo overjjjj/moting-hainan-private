@@ -1,0 +1,4 @@
+<view class="wrap"><view class="title">我的</view>
+<button wx:if="{{logged}}" bindtap="logout">退出登录</button>
+<form wx:else bindsubmit="login"><input name="login" placeholder="租户账号"/><input name="password" password placeholder="密码"/><button form-type="submit">登录</button></form>
+<view class="note">{{message}}</view></view>

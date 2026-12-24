@@ -43,7 +43,7 @@ test('按台绑定、被动采集、去重、缺字段、封存、恢复与重�
   assert.equal(s.history('A').at(-1).address,'核对后塘口');
   assert.equal(pack.location.state,'定位未知');assert.equal(r.unchangedSince,1000000);
   assert.equal(r.lastCell.cell,'E78A,588B833');
-  assert.deepEqual(r.summary,{min:25,median:25,unknown:1,timeout:1,expected:2,received:1,rate:.5,gapSeconds:110,reconnectSeconds:7,result:'待复验'});
+  assert.deepEqual(r.summary,{min:25,median:25,unknown:1,timeout:1,expected:2,received:1,missed:1,extra:0,duplicates:1,overrun:false,rate:.5,gapSeconds:110,reconnectSeconds:7,result:'待复验'});
   assert.ok(!JSON.stringify(pack).includes(key));
  }finally{s.close()}
 });
@@ -100,3 +100,4 @@ test('故障知识库预览、冲突与版本重开',()=>{
   assert.equal(s.library('bookLog')[0].by,'测试');
  }finally{s.close()}
 });
+

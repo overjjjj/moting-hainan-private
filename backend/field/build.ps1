@@ -26,20 +26,32 @@ Copy-Item "$excel/LICENSE" "$Destination/LICENSE-exceljs.txt"
 New-Item -ItemType Directory -Path "$Destination/backend/registry" | Out-Null
 Copy-Item "$PSScriptRoot/../registry/book.cjs" "$Destination/backend/registry" 
 foreach($name in 'maintenance.js','read-xlsx.js','import.xlsx'){Copy-Item "$PSScriptRoot/../../desktop/registry/$name" $app.FullName}
-foreach($name in 'evidence.cjs','merge.cjs','fourth.js','transfer.cjs','geometry.cjs','energy.cjs','identity.cjs','alerts.cjs','third.js','library.html','library.js','feed.cjs','operations.js','capture.cjs','console.html','console.js','mobile.html','mobile.js','acceptance.cjs','device.js','device.html','quick.js','worker.html','worker.js','worker.css','worker.cjs','index.html','app.css','app.js','read.ps1','server.cjs','serial.cjs','store.cjs'){Copy-Item "$PSScriptRoot/$name" $app.FullName}
+& "$PSScriptRoot/compile-isf.ps1" -OutDir "$($app.FullName)/isf"
+foreach($name in 'public301.cjs','commission.cjs','evidence.cjs','merge.cjs','fourth.js','transfer.cjs','geometry.cjs','energy.cjs','power.cjs','identity.cjs','alerts.cjs','third.js','library.html','library.js','feed.cjs','operations.js','capture.cjs','console.html','console.js','mobile.html','mobile.js','acceptance.cjs','device.js','device.html','quick.js','worker.html','worker.js','worker.css','worker.cjs','index.html','app.css','app.js','server.cjs','serial.cjs','store.cjs'){Copy-Item "$PSScriptRoot/$name" $app.FullName}
 & node "$PSScriptRoot/bundle-a.cjs" $app.FullName
 if($LASTEXITCODE){throw 'Unable to build A review'}
 & node "$PSScriptRoot/bundle-layout.cjs" $app.FullName
 if($LASTEXITCODE){throw 'Unable to build layout'}
 & node "$PSScriptRoot/bundle-board.cjs"  $app.FullName
 if($LASTEXITCODE){throw 'Unable to build monitor'}
+$energy=[IO.File]::ReadAllText("$PSScriptRoot/energy-view.js")
+foreach($entry in 'third.js','mobile.js'){
+ $target=Join-Path $app.FullName $entry
+ [IO.File]::WriteAllText($target,$energy+[Environment]::NewLine+[IO.File]::ReadAllText($target),[Text.UTF8Encoding]::new($false))
+}
+$fresh=[IO.File]::ReadAllText("$PSScriptRoot/freshness.js")
+foreach($entry in 'console.js','mobile.js','board.js','device.js'){
+ $target=Join-Path $app.FullName $entry
+ [IO.File]::WriteAllText($target,$fresh+[Environment]::NewLine+[IO.File]::ReadAllText($target),[Text.UTF8Encoding]::new($false))
+}
 $book=(Get-Content -LiteralPath $Seed -Raw -Encoding UTF8 | ConvertFrom-Json).book
 if($book.Count -ne 93){throw 'Unexpected dictionary'}
 [IO.File]::WriteAllText("$($app.FullName)/book.json",($book | ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))
 Copy-Item (Get-Command node.exe).Source $dest.FullName
 Get-Content "$PSScriptRoot/start.cmd" | Set-Content "$Destination/启动安装网关.cmd" -Encoding ASCII
-Copy-Item "$PSScriptRoot/工人安装说明.txt","$PSScriptRoot/现场验收表.html","$PSScriptRoot/交付清单.txt" $dest.FullName
+Copy-Item "$PSScriptRoot/通信状态.md","$PSScriptRoot/工人安装说明.txt","$PSScriptRoot/现场验收表.html","$PSScriptRoot/交付清单.txt" $dest.FullName
 
+Copy-Item "$PSScriptRoot/A17交付说明.md","$PSScriptRoot/A17通用电量.md" $dest.FullName
 Copy-Item "$PSScriptRoot/selfcheck.cjs" $dest.FullName
 Get-Content "$PSScriptRoot/check.cmd" | Set-Content "$Destination/离线自检.cmd" -Encoding ASCII
 $files=[ordered]@{}

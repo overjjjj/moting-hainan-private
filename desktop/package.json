@@ -1,0 +1,8 @@
+{
+  "name": "moting-hainan-demo",
+  "productName": "海南变频器演示",
+  "version": "1.2.0",
+  "private": true,
+  "description": "海南变频器监控中心、手机小程序与管理后台离线演示",
+  "main": "main.cjs"
+}

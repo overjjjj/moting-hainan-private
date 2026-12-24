@@ -1,0 +1,21 @@
+page {background:#fff;color:#13191c;}
+.screen {padding:54rpx 42rpx 80rpx;}
+.source {display:inline-block;color:#704304;background:#fff3d9;padding:10rpx 20rpx;font-size:25rpx;border-radius:8rpx;}
+.heading {font-weight:700;font-size:50rpx;margin:28rpx 0 12rpx;}
+.sub,.note,.stamp,.label {color:#535f65;font-size:27rpx;line-height:1.6;}
+.readings {margin:36rpx 0 20rpx;border-top:3rpx solid #132d30;}
+.summary,.error {font-size:30rpx;font-weight:600;margin:28rpx 0;}
+.number {font-size:88rpx;font-weight:600;margin:4rpx 0 28rpx;font-variant-numeric:tabular-nums;}
+.number text {font-size:36rpx;}
+.row {border-top:1rpx solid #dfe5e6;display:flex;justify-content:space-between;padding:22rpx 0;font-size:30rpx;}
+.stamp {margin-top:18rpx;font-size:24rpx;}
+.note {margin:26rpx 0 34rpx;}
+.screen button {width:100%;border-radius:16rpx;font-size:32rpx;line-height:88rpx;padding:0;margin-top:20rpx;}
+.primary {background:#00695e;color:white;}
+.secondary {background:#eff4f3;color:#142322;}
+
+
+.fault {border-left:7rpx solid #b73924;padding:18rpx 22rpx;margin-bottom:26rpx;background:#fff3ef;font-size:34rpx;font-weight:600;}
+.fault .sub {font-weight:400;margin-top:6rpx;}
+.fault.unknown {border-color:#bb7711;background:#fff8e6;}
+.fault.clear {border-color:#00695e;background:#eff7f4;}

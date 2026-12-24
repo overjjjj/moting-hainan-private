@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海南电机 · 数据联调</title><link rel="stylesheet" href="/style.css">
+<main><header>海南电机监控平台 <span>ISF100B　/　只读试点</span></header>
+<h1 id="title">本机数据服务</h1><p id="status">请打开启动窗口中的完整链接</p>
+<form hidden><label>模拟扫码　<input placeholder="PILOT-301" maxlength="64" required></label> <button>添加设备</button><p id="msg"></p></form>
+<section hidden><h2 id="name"></h2><p id="description"></p><div id="cards"></div>
+<article hidden><h2>接收时间趋势</h2><select id="metric" aria-label="指标"></select> <select id="sec" aria-label="汇总周期"><option value="30">30 秒</option><option value="180">3 分钟</option></select>
+<div id="chart"></div><table><thead><tr><th>时段起点</th><th>最低</th><th>平均</th><th>最高</th><th>条数</th></tr></thead><tbody></tbody></table></article>
+<aside hidden><h2>最近权限与扫码记录</h2><div id="log"></div></aside>
+<footer>显示电脑接收时间（北京时间）。频率、电流、输出电压和转速保留原值。设备在线情况及故障码含义需现场核对。</footer></section></main><script src="/ui.js"></script></html>

@@ -116,16 +116,16 @@ function render(n){
  }else if(n===1){
   bind('绑定设备','<p>C 厂 ISF100B　每台电机独占变频器和 4G 模块。换绑后重新检测。</p>'+
    field('drive','变频器序列号',b.drive)+field('gateway','4G 模块编号或 IMEI',b.gateway)+grid(scan('drive','识别变频器码'),scan('gateway','识别模块码'))+
-   grid(field('port','电脑 USB 串口',b.port||''),field('station','站号',b.station||'1','number','min="1" max="247"'))+
-   grid(select('baud','波特率',b.baud||'9600',['1200','2400','4800','9600','19200','38400','57600','115200']),select('format','串口格式',b.format||'8N1',['8N1','8N2','8E1','8O1']))+
+   grid('<span>网关网络接入</span>',field('station','变频器站号',b.station||'1','number','min="1" max="247"'))+
+   grid(select('baud','波特率',b.baud||'9600',['1200','2400','4800','9600','19200','38400','57600','115200']),select('format','网关侧数据格式',b.format||'8N1',['8N1','8N2','8E1','8O1']))+
    '<small>预填值仅供核对，请按现场实际值填写。绑定只登记编号。</small>','bind',2);
   page.insertAdjacentHTML('beforeend',label());
  }else if(n===2||n===3){
   const control=n===3;
-  page.innerHTML='<h1>'+(control?'单机调试':'通信检测')+'</h1><p>'+esc(b.drive||'尚未绑定')+'　'+esc(b.port)+'　站 '+esc(b.station)+'</p>'+
-   (control?'<div class="warn">现场写入锁定。实体许可、检修状态及调速范围尚未核验。</div>':check('exclusive','已核对串口及站号，确认没有其他主站或 4G 模块轮询'))+
+  page.innerHTML='<h1>'+(control?'单机调试':'通信检测')+'</h1><p>'+esc(b.drive||'尚未绑定')+'　'+esc(b.gateway)+'　站 '+esc(b.station)+'</p>'+
+   (control?'<div class="warn">现场写入锁定。实体许可、检修状态及调速范围尚未核验。</div>':'')+
    '<div id="reading"></div>'+
-   (!control?btn('read','读取一次现场数据','primary'):'')+
+   (!control?btn('read','获取网关读数','primary'):'')+
    btn('next',control?'填写安装记录':'进入单机调试');
   const r=d.reading;
   const age=()=>d.serverTime-r?.time+performance.now()-d.received;
@@ -135,13 +135,13 @@ function render(n){
     $('reading').innerHTML='<div class="card">'+esc(d.failure||(r?'读数已过期，请重新检测':'等待读取'))+'</div>';return;
    }
    const v=r.values;
-   $('reading').innerHTML='<p>'+when(r.time)+'　'+'USB 直读'+'</p><div class="data">'+
+   $('reading').innerHTML='<p>'+when(r.time)+'　'+(r.source==='module-live'?'网关上报':'历史读数')+'</p><div class="data">'+
     [['运行状态',({1:'正转',2:'反转',3:'停机'})[v.state]||'未知'],['母线电压 V',Number.isFinite(v.bus)?v.bus.toFixed(1):'未知'],['频率原值',v.hz],['电流原值',v.current],['输出电压原值',v.out],['转速原值',v.rpm]].map(([k,a])=>'<div><small>'+k+'</small><b>'+a+'</b></div>').join('')+
     '</div><small>原值倍率待核</small><div class="card">8000H / '+r.fault.code+'　'+esc(r.fault.title)+'</div>';
    expiry=setTimeout(show,30010-age());
   }
   show();
-  if($('read'))$('read').onclick=()=>run(()=>save('read',{exclusive:!!$('exclusive')?.checked}));
+  if($('read'))$('read').onclick=()=>run(()=>save('read',{}));
   $('next').onclick=()=>go(n+1);
  }else if(n===4){
   bind('安装记录',field('address','安装地址 / 塘口',s.address)+
@@ -175,7 +175,7 @@ function render(n){
  }else{
   page.innerHTML='<h1>'+esc(d.status)+'</h1><p>'+esc(p.name)+'　'+esc(d.id)+'　'+'现场记录'+'</p>'+
    [['铭牌',p.model+' / '+p.serial],['变频器',b.drive],['4G 模块',b.gateway],['最近一次检测',d.reading&&when(d.reading.time)],['安装地址',s.address],['坐标',s.lat!=null?s.lat+', '+s.lon+'　'+s.method:''],['照片',d.photos.length+' 张'],['调试','真机控制待核验']].map(([k,v])=>'<div class="row">'+k+'　'+esc(v||'待补充')+'</div>').join('')+
-   (v?'<h2>检测记录（非实时）</h2><p>'+esc(b.port)+' / 站 '+esc(b.station)+'　母线 '+(Number.isFinite(v.bus)?v.bus.toFixed(1)+' V':'未知')+'　状态码 '+v.state+'<br>频率原值 '+v.hz+'　电流原值 '+v.current+'<br>故障 '+esc(d.reading.fault.code)+'　'+esc(d.reading.fault.title)+'</p>'+(d.signed?'':check('panel','已对照面板核对设备和检测记录')):'')+
+   (v?'<h2>检测记录（非实时）</h2><p>'+esc(b.gateway)+' / 站 '+esc(b.station)+'　母线 '+(Number.isFinite(v.bus)?v.bus.toFixed(1)+' V':'未知')+'　状态码 '+v.state+'<br>频率原值 '+v.hz+'　电流原值 '+v.current+'<br>故障 '+esc(d.reading.fault.code)+'　'+esc(d.reading.fault.title)+'</p>'+(d.signed?'':check('panel','已对照面板核对设备和检测记录')):'')+
    (d.signed?'<p>签认人 '+esc(d.signed.tech)+'　'+when(d.signed.at)+'</p>':field('techLogin','指定技术员账号')+field('techPassword','独立密码','','password','autocomplete="off"')+check('checked','已核对本单档案、读数和安装记录')+btn('finish','提交现场签认','primary'))+
    label()+btn('export','下载安装单及照片（JSON）')+'<p>仅保存在本机，未同步。请勿将安装资料或入口码转发。</p>';
   if($('finish'))$('finish').onclick=()=>run(()=>save('finish',{techLogin:document.querySelector('[name=techLogin]').value.trim(),techPassword:document.querySelector('[name=techPassword]').value,panel:!!$('panel')?.checked,confirm:$('checked').checked}));

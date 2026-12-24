@@ -21,10 +21,10 @@ function profile(x){
 }
 function binding(x){
  const b={};
- for(const k of ['drive','gateway','port','format','baud','station'])b[k]=text(x[k]).toUpperCase();
- check(/^COM[1-9]\d{0,2}$/.test(b.port)&&['8N1','8N2','8E1','8O1'].includes(b.format)&&['1200','2400','4800','9600','19200','38400','57600','115200'].includes(b.baud)&&/^[1-9]\d{0,2}$/.test(b.station)&&+b.station<=247,'请核对端口、串口格式及站号');
+ for(const k of ['drive','gateway','format','baud','station'])b[k]=text(x[k]).toUpperCase();
+ check(['8N1','8N2','8E1','8O1'].includes(b.format)&&['1200','2400','4800','9600','19200','38400','57600','115200'].includes(b.baud)&&/^[1-9]\d{0,2}$/.test(b.station)&&+b.station<=247,'请核对网关侧通信参数及站号');
  check(b.drive!==b.gateway,'变频器和模块不能共用同一个编号');
- return {...b,driver:'C厂 ISF100B'};
+ return {...b,transport:'gateway',driver:'C厂 ISF100B'};
 }
 function site(x){
  const v={address:text(x.address,180),note:String(x.note||'').slice(0,1000)};
@@ -47,7 +47,7 @@ function ratings(d){
   return ['额定'+label,checked?value+' '+unit:'待核'];
  });
 }
-function create(file,book,read=serial.read){
+function create(file,book,read){
  const db=new DatabaseSync(file);
  db.exec(`PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;
  CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,mode TEXT,ver INTEGER,data TEXT,drive TEXT,gateway TEXT,motor TEXT,
@@ -76,7 +76,13 @@ function create(file,book,read=serial.read){
   return {count:edits.length};
  }
  const siteRows="SELECT data FROM jobs WHERE mode='site' AND json_extract(data,'$.mode')='site' AND json_extract(data,'$.code') LIKE 'HN1-%'";
- const readDevice=async binding=>{
+ const readDevice=async d=>{
+  const binding=d.b;
+  if(!read){
+   const result=extra.capture.reading(d);
+   check(result,'未收到完整的 C 厂变频器上报');
+   return result;
+  }
   const result=await read(binding);
   check(result.source==='usb-rs485'&&Array.isArray(result.frames),'现场读取缺少原始通信帧');
   const parsed=serial.parse(result.frames.join('\n'),+binding.station);
@@ -97,10 +103,10 @@ function create(file,book,read=serial.read){
   }
   const recent=db.prepare(siteRows+' ORDER BY rowid DESC LIMIT 100').all().map(({data})=>JSON.parse(data));
   const choices=fn=>[...new Set(recent.map(fn).filter(Boolean))];
-  return {...defaults,files,customer:choices(d=>d.assignment?.customer),tenant:choices(d=>d.assignment?.tenant),farm:choices(d=>d.assignment?.farm),tech:choices(d=>d.p.tech),address:choices(d=>d.site?.address),ports:choices(d=>d.b?.port)};
+  return {...defaults,files,customer:choices(d=>d.assignment?.customer),tenant:choices(d=>d.assignment?.tenant),farm:choices(d=>d.assignment?.farm),tech:choices(d=>d.p.tech),address:choices(d=>d.site?.address)};
  }
  let busy=false;
- async function act(op,x){
+ async function act(op,x,pair){
   check(x.mode===undefined||x.mode==='site','实机版仅接受现场档案');
   check(!busy,'其他操作进行中，请稍后刷新');busy=true;
   try{
@@ -144,6 +150,7 @@ function create(file,book,read=serial.read){
    }else{
     d=get(x.id);check(d.ver===x.ver,'安装单已变化，请刷新后核对，操作不会自动重发');
     check(!d.closed,'该记录已归档');
+    if(['bind','profile','site','customer','mergeApply'].includes(op)&&extra.isf.view(d.id).connected)throw Error('修改档案前请先断开现场调试');
     if(d.b?.archive&&!['customer','mergeApply'].includes(op))throw Error('该厂家仅支持档案登记，不能检测或改绑为 C 厂');
     if(op==='mergeApply'){
      check(!db.prepare('SELECT 1 FROM runs WHERE job=? AND closed IS NULL').get(d.id),'请先封存采集轮次');
@@ -158,9 +165,9 @@ function create(file,book,read=serial.read){
      merge.update(d,before);
      d.correction={by:text(x.by),reason:text(x.reason),at:Date.now()};
     }else if(op==='refreshSite'){
-     check(d.mode==='site'&&d.review&&d.b&&x.exclusive===true,'复核后需再次确认独占');
+     check(d.mode==='site'&&d.review&&d.b,'请先完成复核');
      try{
-      const r=await readDevice(d.b);
+      const r=await readDevice(d);
       r.fault=decode(book,book.find(k=>k.vendor==='C'),{address:'8000',raw:r.values.fault,seen:r.time});
       d.reading=r;delete d.failure;
      }catch(e){delete d.reading;d.failure=e.message}
@@ -169,6 +176,10 @@ function create(file,book,read=serial.read){
      const signer=extra.sign(x,d.p.tech);
      check(!d.review&&d.work.installer!==signer.by,'本单已复核或安装人不能自审');
      check(x.panel===true&&d.reading.time===d.work.readAt,'请核对本次面板读数');
+     if(d.reading.source==='module-live'){
+      const current=extra.capture.reading(d);
+      check(current&&d.work.run===current.run&&d.work.seq===d.reading.seq&&current.values.fault===0&&[1,2,3].includes(current.values.state),'请确认同一采集轮次仍有有效、无故障的变频器上报');
+     }
      d.review={reading:d.reading,at:Date.now(),...signer,source:'现场只读复核'};
      d.status='已复核，真机待验收';
     }else if(op==='submitWork'){
@@ -190,18 +201,18 @@ function create(file,book,read=serial.read){
      d.p=next;
     }else if(op==='bind'){
      const b=binding(x);
-     if(JSON.stringify(b)!==JSON.stringify(d.b)){d.b=b;delete d.reading;delete d.failure;d.log=[]}
+     if(JSON.stringify(b)!==JSON.stringify(d.b)){d.meterBinding=randomUUID();d.bindingAt=Date.now();d.b=b;delete d.reading;delete d.failure;d.log=[]}
     }else if(op==='read'){
      check(d.b,'请先绑定设备');
-     if(d.work)delete d.work.readAt;
+     check(!d.work?.readAt&&!d.work?.done&&!d.review&&!d.signed,'本单已检测，不能重复使用安装读数');
+     if(x.worker)check(x.exclusive===true,'请先确认唯一轮询主站');
      delete d.failure;
-     check(x.exclusive===true,'需确认现场串口独占');
-     try{d.reading=await readDevice(d.b)}catch(e){delete d.reading;d.failure=e.message}
+     try{d.reading=await readDevice(d)}catch(e){delete d.reading;d.failure=e.message}
      if(d.reading){
       const {time,values}=d.reading;
       d.reading.fault=decode(book,book.find(r=>r.vendor==='C'),{address:'8000',raw:values.fault,seen:time});
       if(x.worker&&d.reading.fault.kind==='clear'&&[1,2,3].includes(values.state)){
-       d.work={...d.work,readAt:time,installer:d.assignment?text(x.installer):null,installation:phonePoint(x.location)};
+       d.work={...d.work,confirmedAt:x.confirmedAt??Date.now(),run:d.reading.run,seq:d.reading.seq,readAt:time,installer:d.assignment?text(x.installer):null,installation:phonePoint(x.location)};
       }
      }
     }else if(op==='site')d.site=site(x);
@@ -233,6 +244,7 @@ function create(file,book,read=serial.read){
      if(d.work)delete d.work.done;delete d.signed;d.status='安装中'}
    }
    d.ver++;d.updated=Date.now();
+   let access;
    const json=JSON.stringify(d);
    db.exec('BEGIN IMMEDIATE');
    try{
@@ -241,8 +253,11 @@ function create(file,book,read=serial.read){
     if(blob)db.prepare('INSERT INTO photos VALUES(?,?,?)').run(d.id,d.photos.at(-1),blob);
     if(op==='removePhoto')db.prepare('DELETE FROM photos WHERE job=? AND id=?').run(d.id,x.photo);
     db.prepare('INSERT INTO audit VALUES(?,?,?,?,?)').run(d.id,d.ver,d.updated,op,json);
+    if(op==='review'&&pair)access=extra.authorizePhone(d);
     db.exec('COMMIT');
+    if(access)pair.access=access;
    }catch(e){db.exec('ROLLBACK');throw Error(e.message.includes('UNIQUE')?'电机出厂编号、变频器或模块已被其他设备占用':'本机写入失败，请检查磁盘')}
+   if(['read','photo','submitWork','review','refreshSite','finish','removePhoto','site','profile','customer','bind'].includes(op))extra.capture.advance(d);
    return d;
   }finally{busy=false}
  }
@@ -250,7 +265,7 @@ function create(file,book,read=serial.read){
  function samples(id){
   const d=get(id);
   return db.prepare("SELECT body FROM audit WHERE job=? AND op IN ('read','refreshSite') ORDER BY ver DESC").all(id)
-   .map(r=>JSON.parse(r.body)).filter(j=>j.reading?.source==='usb-rs485'&&j.b.drive===d.b?.drive&&j.b.gateway===d.b?.gateway)
+   .map(r=>JSON.parse(r.body)).filter(j=>['module-live','usb-rs485'].includes(j.reading?.source)&&j.b.drive===d.b?.drive&&j.b.gateway===d.b?.gateway)
    .map(j=>({time:j.reading.time,values:j.reading.values}));
  }
  const history=id=>{
@@ -272,7 +287,10 @@ function create(file,book,read=serial.read){
  function status(d){
   const r=d.reading;
   const active=!!d.review;
-  const fresh=active&&r&&r.source==='usb-rs485'&&Date.now()-r.time>=0&&Date.now()-r.time<30000;
+  const live=extra.capture.link(d);
+  if(live)return {id:d.id,name:d.p.name,source:active&&live.values?'module-live':null,status:d.status,active,
+   link:live.label,linkAlert:live.alert,time:active?live.time:null,values:active?live.values:null,fault:active&&live.values?.fault!=null?decode(book,book.find(k=>k.vendor==='C'),{address:'8000',raw:live.values.fault,seen:live.time}).title:null};
+  const fresh=active&&read&&r&&r.source==='usb-rs485'&&Date.now()-r.time>=0&&Date.now()-r.time<30000;
   return {id:d.id,name:d.p.name,source:fresh?r.source:null,status:d.status,active,
    time:fresh?r.time:null,values:fresh?r.values:null,fault:fresh?r.fault.title:null};
  }
@@ -281,10 +299,10 @@ function create(file,book,read=serial.read){
   check(row,'本机没有此设备');return status(JSON.parse(row.data));
  }
  function board(){
-  return summary().map(({id})=>{const d=get(id);return {...status(d),lease:extra.lease(id),customer:d.assignment?.customer,location:extra.location(d),cityCode:d.assignment?.cityCode,stage:d.review?5:d.work?.done?4:d.work?.readAt?3:d.assignment?2:1,farm:d.assignment?.farm,pond:d.site?.address,kw:d.p.kw,volts:d.p.volts,rated:ratings(d),model:d.p.model,vendor:d.p.maker,module:d.b?.gateway,tenant:d.assignment?.tenant,updated:d.updated}});
+  return summary().map(({id})=>{const d=get(id);return {...status(d),energy:extra.energy(d),lease:extra.lease(id),customer:d.assignment?.customer,location:extra.location(d),cityCode:d.assignment?.cityCode,stage:d.review?5:d.work?.done?4:d.work?.readAt?3:d.assignment?2:1,farm:d.assignment?.farm,pond:d.site?.address,kw:d.p.kw,volts:d.p.volts,rated:ratings(d),model:d.p.model,vendor:d.p.maker,module:d.b?.gateway,tenant:d.assignment?.tenant,updated:d.updated}});
  }
  const extra=acceptance(db,get,d=>({...status(d),rated:ratings(d)}));
  const transfer=require('./transfer.cjs').transfer(db,pack,get,file);
- return {extra,transfer,library,ratings,samples,board,phoneState,history,templates,get,summary,act,photo,pack,close:()=>db.close()};
+ return {extra,transfer,library,ratings,samples,board,phoneState,history,templates,get,summary,act,photo,pack,close:()=>{extra.isf.close();db.close()}};
 }
 module.exports={create};

@@ -1,0 +1,16 @@
+<view class="wrap">
+<view class="title">{{id ? title : '我的设备'}}</view>
+<view wx:if="{{message}}" class="note">{{message}}</view>
+<block wx:if="{{!id}}">
+<view wx:for="{{devices}}" wx:key="id" class="item" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="choose"><view>{{item.name}}<view class="note">{{item.id}}</view></view>用电统计 ›</view>
+<view wx:if="{{!devices.length && !message}}">暂无授权设备</view>
+</block>
+<block wx:else>
+<button bindtap="choose" data-id="" data-name="">返回设备</button>
+<view class="item"><picker range="{{periods}}" bindchange="change" data-key="period">{{periods[period]}} ▾</picker><picker mode="date" bindchange="change" data-key="date">{{date || '今日'}} ▾</picker></view>
+<picker range="{{methods}}" value="{{method}}" bindchange="change" data-key="method">计量方法　{{methods[method]}} ▾</picker>
+<view wx:if="{{cutoff}}" class="note">进线用电　截至 {{cutoff}} 北京时间</view>
+<view wx:if="{{average}}">平均每小时（含停机）　{{average}}</view>
+<view wx:for="{{items}}" wx:key="name" class="item">{{item.name}}<view>{{item.amount}}<view class="note">{{item.coverage}}　{{item.source}}</view></view></view>
+<view wx:for="{{rows}}" wx:key="label" class="item"><text class="note">{{item.label}}</text><progress wx:if="{{item.percent != null}}" percent="{{item.percent}}" activeColor="#175cc8"/>{{item.amount}}</view>
+</block></view>

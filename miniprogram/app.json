@@ -1,0 +1,35 @@
+{
+  "pages": [
+    "pages/devices/index",
+    "pages/status/index",
+    "pages/messages/index",
+    "pages/account/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "海南电机监控",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#ffffff"
+  },
+  "tabBar": {
+    "selectedColor": "#175cc8",
+    "list": [
+      {
+        "pagePath": "pages/devices/index",
+        "text": "设备"
+      },
+      {
+        "pagePath": "pages/status/index",
+        "text": "扫一扫"
+      },
+      {
+        "pagePath": "pages/messages/index",
+        "text": "消息"
+      },
+      {
+        "pagePath": "pages/account/index",
+        "text": "我的"
+      }
+    ]
+  }
+}

@@ -28,6 +28,17 @@ async function request(op,slot,file){
   const r=await fetch('/work',{method:'POST',signal:abort.signal,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({op,slot,jpeg,location,ver:job?.ver})});
   const data=await r.json();
   if(!r.ok)throw Error(data.error||'请重新扫码');
+  if(data.reviewed){
+   delete sessionStorage.work;
+   if(data.access){
+    sessionStorage.access=data.access;sessionStorage.targetJob=data.id;
+    window.location.replace('/mobile');
+   }else{
+    $('name').textContent='安装已复核';$('steps').replaceChildren();$('error').textContent='';
+    $('actions').innerHTML='<aside>未授权手机调试</aside>';
+   }
+   return;
+  }
   job=data;
   if(slot)photos[slot]=jpeg;
   if(op==='get')for(const k of ['motor','cabinet'])photos[k]=data[k+'Image'];
@@ -49,7 +60,11 @@ function draw(){
  $('error').textContent=issue||(checked&&!job.located?'定位待补，请技术员复核':'');
  const actions=$('actions');actions.replaceChildren();
  if(done){
-  actions.innerHTML='<aside>安装已提交</aside>';return;
+  const status=document.createElement('aside');
+  status.textContent=job.number?'等待技术员复核　配对号 '+job.number:'安装已提交';
+  actions.append(status);
+  if(job.number)setTimeout(()=>request('get'),2000);
+  return;
  }
  if(checked)for(const [slot,title] of [['motor','电机全景'],['cabinet','控制柜外观']]){
   const label=document.createElement('label');

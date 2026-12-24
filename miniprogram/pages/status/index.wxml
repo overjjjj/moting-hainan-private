@@ -1,0 +1,25 @@
+<view class="screen">
+  <view class="source">{{simulation ? '离线模拟　/　非现场' : history ? '历史回放　/　非实时' : (offline ? '离线测试　/　未接入云端' : (reading ? '公共 MQTT　/　来源待核实' : '设备查询　/　只读'))}}</view>
+  <view class="heading">{{selected ? (registered ? (device || '电机状态') : '联调电机 C-301') : '扫码查看电机'}}</view>
+  <view class="sub">{{selected ? '只读' : '扫描设备上的二维码，查看这台电机的读数。'}}</view>
+  <view wx:if="{{selected}}" class="readings">
+    <view class="summary">{{reading ? reading.title : (loading ? '读取中…' : message)}}</view>
+    <block wx:if="{{reading}}">
+      <block wx:if="{{!history}}">
+        <view class="fault {{item.kind}}" wx:for="{{reading.faults}}" wx:key="address">
+          <view>{{item.title}}</view><view class="sub">{{item.detail}}</view>
+        </view>
+        <view wx:if="{{!reading.faults.length}}" class="sub">故障信息未采集或已过期</view>
+      </block>
+      <view class="label">母线电压</view>
+      <view class="number">{{reading.bus}} <text>V</text></view>
+      <view class="row"><text>输出电压</text><text>{{reading.output}} 原值</text></view>
+      <view class="row" wx:for="{{reading.rows}}" wx:key="label"><text>{{item.label}}</text><text>{{item.value}}</text></view>
+      <view class="stamp">{{simulation ? "模拟时间" : "接收时间（北京）"}}　{{reading.stamp}}</view>
+    </block>
+  </view>
+  <view class="error" wx:elif="{{message}}">{{message}}</view>
+  <view class="note">{{simulation ? '模拟数据仅用于核对电机和设备码。' : history ? '当前仅演示 2026 年 12 月 14 日的历史读数。' : (offline ? '离线扫码仅检查设备码格式。' : (reading ? '自动上报仅含两项电压，不能据此判断电机是否运行。' : '扫码仅查看当前状态。'))}}</view>
+  <button class="primary" bindtap="scan">{{selected ? '重新扫码' : '扫描设备码'}}</button>
+  <button wx:if="{{!offline && selected && !message}}" class="secondary" disabled="{{loading}}" bindtap="refresh">刷新读数</button>
+</view>

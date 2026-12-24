@@ -71,7 +71,7 @@ test('四种工况分开计算、首尾空窗、去重及恢复',()=>{
  const push=(at,seq,extra={})=>({at,time:at,seq,type:'push',gateway:'G',valid:true,backfill:false,...extra});
  const x={gateway:'G',begin:10000,end:190000,period:60,restore:200000,signals:[10,20,99,'timeout'].map((csq,i)=>({at:10000+i*30000,csq})),
  reports:[push(30000,'1'),push(40000,'1'),push(50000,'2',{type:'query'}),push(60000,'3',{gateway:'X'}),push(70000,'4',{backfill:true}),push(100000,'5'),push(201000,'6',{time:180000}),push(215000,'7')]};
- for(const stage of ['G','U','F','E'])assert.deepEqual(radio({...x,stage}),{min:10,median:15,unknown:1,timeout:1,expected:3,received:2,rate:2/3,gapSeconds:90,reconnectSeconds:15,result:'待复验'});
+ for(const stage of ['G','U','F','E'])assert.deepEqual(radio({...x,stage}),{min:10,median:15,unknown:1,timeout:1,expected:3,received:2,missed:1,extra:0,duplicates:1,overrun:false,rate:2/3,gapSeconds:90,reconnectSeconds:1,result:'待复验'});
  assert.throws(()=>radio({...x,stage:'X'}));
  assert.equal(radio({...x,stage:'G',signals:[],reports:[]}).median,null);
 });
@@ -104,3 +104,4 @@ test('同次采样 30 秒边界与普通扫码脱敏',async t=>{
   assert.equal(store.phoneState(d.code).values,null);assert.equal(store.board()[0].values,null);
  }finally{store.close()}
 });
+

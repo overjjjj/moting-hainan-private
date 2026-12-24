@@ -54,14 +54,19 @@ async function start(ip,file,read,store=create(file,require('./book.json'),read)
     if(ip!=='127.0.0.1')return send(403,{error:'仅本机可操作'});
     return send(200,store.transfer(op,x));
    }
-   if(['meter','threshold','beginRun','endRun','lease','handle','grant','revoke','evidence','propose','approve','position','radio'].includes(op))return send(200,store.extra.admin(op,x));
+   if(['energy','powerProfile','meter','threshold','beginRun','endRun','lease','handle','grant','revoke','evidence','propose','approve','position','radio'].includes(op))return send(200,store.extra.admin(op,x));
    if(['bookList','bookLog','bookPreview','bookSave'].includes(op))return send(200,store.library(op,x));
    if(op==='samples')return send(200,store.samples(x.id));
-   if(op==='fleet')return send(200,store.board());
+   if(op==='fleet'){res.setHeader('X-Sample-Clock',Date.now());return send(200,store.board())}
+   if(['isfOpen','isfClose','isfApprove','isfReject','isfView'].includes(op)){
+    if(ip!=='127.0.0.1')return send(403,{error:'仅限本机'});
+    return send(200,store.extra.isf.admin(op,x));
+   }
    if(op==='label'){
     const d=store.get(x.id);
     if(!store.label)throw Error('请启动工人网关');
-    return send(200,{svg:qr(store.label(d)),panel:store.panel});
+    const invite=ip==='127.0.0.1'&&store.invite?.(d);
+    return send(200,{svg:qr(store.label(d)),installSvg:invite?qr(invite):undefined,panel:store.panel});
    }
    if(op==='history')return send(200,{id:x.id,log:store.history(x.id)});
    if(op==='templates')return send(200,store.templates());
@@ -71,8 +76,13 @@ async function start(ip,file,read,store=create(file,require('./book.json'),read)
     if(ip!=='127.0.0.1')return send(403,{error:'仅本机可导出'});
     return send(200,require('./evidence.cjs').issue(store,x,op==='brief'));
    }
-   const job=op==='get'?store.get(x.id):await store.act(op,x);
-   send(200,{...job,rated:store.ratings(job),serverTime:Date.now(),svg:qr(job.code)});
+   let pair;
+   if(op==='review'&&x.pairNumber!==undefined){
+    pair=ip==='127.0.0.1'&&store.pair?.(store.get(x.id));
+    if(!pair||pair.number!==x.pairNumber)throw Error('手机配对已失效，请刷新核对');
+   }
+   const job=op==='get'?store.get(x.id):await store.act(op,x,pair);
+   send(200,{...job,pairNumber:ip==='127.0.0.1'?store.pair?.(job)?.number:undefined,rated:store.ratings(job),serverTime:Date.now(),svg:qr(job.code)});
   }catch(e){send(400,{error:e.message})}
  });
  server.requestTimeout=20000;

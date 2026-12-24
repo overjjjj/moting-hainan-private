@@ -1,0 +1,24 @@
+[Unit]
+Description=C-301 passive MQTT voltage reports (unverified)
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+StartLimitIntervalSec=0
+
+[Service]
+User=hainan_uplink
+Group=hainan_uplink
+RuntimeDirectory=hainan-uplink
+RuntimeDirectoryMode=0700
+WorkingDirectory=/opt/hainan-uplink/uplink
+Environment=NODE_PATH=/usr/share/nodejs
+ExecStart=/usr/local/bin/node collector.cjs
+Restart=always
+RestartSec=15
+MemoryMax=160M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

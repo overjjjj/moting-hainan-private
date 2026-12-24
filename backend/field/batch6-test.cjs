@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {fence,radio}=require('./acceptance.cjs');
+const base={gateway:'G',drive:'D',begin:1000,end:61000,period:60000,stage:'G',signals:[],reports:[]};
+assert.equal(radio({...base,reports:[{type:'push',gateway:'G',drive:'D',source:'demo',retained:false,backfill:false,valid:true,seq:'1',time:2000,at:3000}]}).received,0);
+assert.equal(radio({...base,reports:[{type:'push',gateway:'G',drive:'D',source:'module-live',retained:true,backfill:false,valid:true,seq:'1',time:2000,at:3000}]}).received,0);
+const h=[{kind:'approve',uid:'V',at:0,lat:19,lon:110,radius:100,limit:20,crs:'WGS84'}];
+const add=(t,m,e={})=>h.push({kind:'position',uid:'u'+h.length,seq:'s'+h.length,time:t*1000,at:t*1000,lat:19+m/111195,lon:110,accuracy:5,method:'GNSS',valid:true,crs:'WGS84',...e});
+add(1,140);add(11,141);add(21,141,{valid:false});add(31,142);
+assert.equal(fence(h,31000).state,'疑似越界');
+const m=[h[0]]; const addM=(t,x)=>m.push({kind:'position',uid:'m'+m.length,seq:'m'+m.length,time:t*1000,at:t*1000,lat:19+x/111195,lon:110,accuracy:5,method:'GNSS',valid:true,crs:'WGS84'}); addM(1,140);addM(16,141);addM(31,142);m.push({kind:'approve',uid:'V2',at:32000,lat:19,lon:110,radius:100,limit:20,crs:'WGS84'});
+assert.equal(fence(m,32000).events[0].migratedAt,32000);
+console.log('PASS source isolation, rate cap, invalid location reset, migration audit');

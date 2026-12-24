@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>海南电机监控　只读联调</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+ <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#36e1c1" stroke-width="3" stroke-linejoin="round"><path d="M3 22h9l5-14 9 28 5-14h10"/><path opacity=".55" d="M6 14a18 18 0 0 1 32 0M6 30a18 18 0 0 0 32 0"/></svg>
+ <h1>海南电机监控</h1><span class="tag">只读联调</span>
+ <span id="clock"></span><button id="full">全屏　F11</button>
+</header>
+<main>
+ <div class="headline"><select id="motor" aria-label="选择电机"></select><span id="link"></span><strong id="state" role="status">正在连接云端…</strong>
+ <button id="refresh">刷新读数</button></div>
+ <section class="grid">
+  <article class="meter">
+   <h2>母线电压 <small>V</small></h2>
+   <div id="bus">—</div>
+   <span><span id="timeLabel">云端接收时间</span>　<time id="stamp">—</time></span>
+  </article>
+  <article class="meter secondary">
+   <h2>输出电压 <small>寄存器原值</small></h2>
+   <div id="out">—</div>
+   <span>倍率待核实</span>
+  </article>
+  <article class="plot">
+   <div class="line"><h2>母线电压趋势 <small>V</small></h2><span id="points">本次打开后开始记录</span></div>
+   <canvas id="graph" aria-label="本次监控的母线电压抽样趋势"></canvas>
+   <div id="range">等待有效上报</div>
+  </article>
+  <aside>
+   <h2>设备信息</h2>
+   <dl>
+    <dt>通信链路</dt><dd id="transport">4G / 公共 MQTT</dd>
+    <dt>数据来源</dt><dd class="warn" id="origin">身份待核实</dd>
+    <dt>电机状态</dt><dd>未知</dd>
+
+   </dl>
+   <div id="faults" role="status">故障信息未采集</div>
+   <div class="qr"><canvas id="qr" aria-label="当前电机二维码"></canvas><div><b>设备联调码</b><p id="label">—</p><span>供小程序内扫码</span></div></div>
+  </aside>
+ </section>
+ <footer><div id="hint">每 3 秒读取云端快照，超过 30 秒未更新时清空读数。</div><span>电压上报不能证明电机正在运行。</span></footer>
+</main>
+<script src="view.js"></script></body></html>

@@ -52,7 +52,7 @@ async function run(){
   }
   Date.now=clock;
   await nav('settings');await a.locator('figure').scrollIntoViewIfNeeded();await shot(a,'polygon');
-  await m.goto(s.base+'/mobile');await m.click('[data-mini=profile]');await m.click('summary');
+  await m.goto(s.base+'/mobile');await m.click('[data-mini=profile]');if(!await m.isVisible('#account'))await m.click('summary');
   await m.fill('[name=login]',login);await m.fill('[name=password]',password);await m.click('#account button');
   await m.locator('.mini-device-card').waitFor();await m.click('[data-mini=messages]');
   await m.locator('[data-mark]').waitFor();await shot(m,'mini');await m.click('[data-mark]');await m.getByText('已读',{exact:true}).waitFor();assert.equal(await m.locator('[data-mark]').count(),0);
@@ -70,11 +70,11 @@ async function run(){
   await nav('reminders');await a.getByText(event.id,{exact:true}).first().waitFor();await shot(a,'event');
   await nav('reports');
   const H=3600000,start=Math.floor(clock()/H)*H-6*H;
-  const meter={by,unit:'Wh',meter:'隔离表',scale:1,ref:'隔离记录',confirm:true};
+  const meter={by,side:'进线',range:'隔离单机',forward:true,unit:'Wh',meter:'隔离表',scale:1,ref:'隔离记录',confirm:true};
   for(const [k,raw] of [[0,1000],[1,2300],[2,3100],[4,5000],[5,5000]])await api('meter',{...meter,time:start+k*H,raw});
-  await a.click('#details summary');
-  await form('meter',{meter:meter.meter,by,scale:'1',ref:meter.ref,raw:'5680',confirm:true,time:new Date(start+14*H).toISOString().slice(0,16)});
-  await a.getByText('缺整点读数').waitFor();await shot(a,'admin');
+  await a.click('#meterForm summary');await a.selectOption('[data-op=meter] [name=side]','进线');
+  await form('meter',{meter:meter.meter,by,range:meter.range,forward:true,scale:'1',ref:meter.ref,raw:'5680',confirm:true,time:new Date(start+14*H).toISOString().slice(0,16)});
+  await a.getByText('缺整点读数').first().waitFor();await shot(a,'admin');
   await nav('backup');await a.fill('#passphrase',password);
   const download=a.waitForEvent('download');await a.click('[data-transfer=backup]');
   const src=await (await download).path();

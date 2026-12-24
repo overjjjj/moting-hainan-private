@@ -1,0 +1,8 @@
+page{background:white;color:#151d29;font-size:30rpx}
+.wrap{padding:32rpx}
+.title{font-weight:bold;font-size:40rpx;margin-bottom:24rpx}
+.item{display:flex;align-items:center;justify-content:space-between;gap:16rpx;padding:26rpx 0;border-bottom:1px solid #e2e7ed}
+.note{font-size:26rpx;color:#536277;margin:14rpx 0}
+button{margin:24rpx 0;color:#175cc8;background:#edf4ff;font-size:30rpx}
+input{padding:20rpx;border:1px solid #d9e3ec;border-radius:14rpx;margin-bottom:18rpx}
+progress{flex:1}

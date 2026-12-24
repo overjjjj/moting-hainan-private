@@ -1,0 +1,1 @@
+<view class="wrap"><view class="title">消息</view><view wx:for="{{rows}}" wx:key="uid" class="item">{{item.name}}　{{item.text}}</view><view wx:if="{{!rows.length}}" class="note">{{message || '暂无消息'}}</view></view>
